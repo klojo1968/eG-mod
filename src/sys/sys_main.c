@@ -346,8 +346,6 @@ qboolean Sys_WritePIDFile(void)
  * @brief Single exit point (regular exit or in case of error)
  * @param[in] exitCode
  */
-static qboolean sys_quitting;    ///< a normal quit, which has shut down the filesystem and removed the PID file
-
 NORETURN_MSVC static _attribute((noreturn)) void Sys_Exit(int exitCode)
 {
 	CON_Shutdown();
@@ -360,7 +358,7 @@ NORETURN_MSVC static _attribute((noreturn)) void Sys_Exit(int exitCode)
 	// FIXME: normal exit pid deletion is done in Com_Shutdown
 	//        why do we have 2 locations for this job?
 	//        ... is this Com or Sys code?
-	if (exitCode > 0 && !sys_quitting)
+	if (exitCode > 0)
 	{
 		// Normal exit
 		// com_pidfile does not yet exist on early exit
@@ -416,8 +414,7 @@ void Sys_Quit(void)
 #ifdef USE_WINDOWS_CONSOLE
 	Sys_DestroyConsole();
 #endif
-	sys_quitting = qtrue;
-	Sys_Exit(Com_ExitCode());
+	Sys_Exit(0);
 }
 
 #ifdef USE_WINDOWS_CONSOLE
@@ -1048,7 +1045,6 @@ void Sys_ParseArgsShowHelpAndExit(int ret)
 	        "Options:\n"
 	        "  -h, --help                 Show help and exit\n"
 	        "  -v, --version              Show version and exit\n"
-	        "  --no-config-write          Disable automatic and scripted config writing\n"
 #ifndef DEDICATED
 	        "  -t, --title <title>        Set the game window title\n"
 #endif
@@ -1157,11 +1153,6 @@ void Sys_ParseArgs(int argc, char **argv)
 			argv[i - 1] = NULL;
 		}
 #endif
-		else if (!Q_stricmp(argv[i], "--no-config-write"))
-		{
-			com_noConfigWrite = qtrue;
-			argv[i]           = NULL;
-		}
 		// let's try to catch some errors
 		else if (!strncmp(argv[i], "--", 2))
 		{

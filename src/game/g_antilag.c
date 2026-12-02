@@ -225,8 +225,10 @@ static qboolean G_AdjustSingleClientPosition(gentity_t *ent, int time)
 	}
 	while (i != ent->client->topMarker);
 
-	// time newer than the newest marker (i == j == topMarker): fall through
-	// and clamp to the newest marker instead of skipping the rewind
+	if (i == j)     // oops, no valid stored markers
+	{
+		return qfalse;
+	}
 
 	// save current position to backup if we have not already done so ( no need to re-save )
 	if (ent->client->backupMarker.time != level.time)
@@ -764,7 +766,7 @@ void G_HistoricalTrace(gentity_t *ent, trace_t *results, const vec3_t start, con
 		return;
 	}
 
-	G_AdjustClientPositions(ent, ent->client->realCmdServerTime, qtrue);
+	G_AdjustClientPositions(ent, ent->client->pers.cmd.serverTime, qtrue);
 
 	G_Trace(ent, results, start, mins, maxs, end, passEntityNum, contentmask);
 
@@ -782,7 +784,7 @@ void G_HistoricalTraceBegin(gentity_t *ent)
 	{
 		return;
 	}
-	G_AdjustClientPositions(ent, ent->client->realCmdServerTime, qtrue);
+	G_AdjustClientPositions(ent, ent->client->pers.cmd.serverTime, qtrue);
 }
 
 /**

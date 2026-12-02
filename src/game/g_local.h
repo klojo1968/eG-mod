@@ -1055,7 +1055,6 @@ struct gclient_s
 	qboolean warping;
 	qboolean warped;
 	int lastCmdRealTime;
-	int realCmdServerTime;                  ///< client-authored cmd serverTime - antilag rewind time
 	int cmdhead;                            ///< antiwarp command queue head
 	int cmdcount;                           ///< antiwarp command queue # valid commands
 	float cmddelta;                         ///< antiwarp command queue # valid commands
@@ -2230,7 +2229,7 @@ int G_GetSysMessageNumber(const char *sysMsg);
 int G_CountTeamLandmines(team_t team);
 qboolean G_SweepForLandmines(vec3_t origin, float radius, int team);
 
-// tripmine 
+// tripmine (Dirty Double Jump)
 #define TRIPMINE_PLACE_DIST   64      ///< how far in front of the eyes the wall must be
 #define TRIPMINE_ANCHOR_DIST  512     ///< the laser needs another world surface within this distance
 // TRIPMINE_WALL_OFFSET and TRIPMINE_BEAM_LENGTH are in bg_public.h (shared with cgame)

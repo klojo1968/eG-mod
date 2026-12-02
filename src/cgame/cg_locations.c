@@ -547,35 +547,25 @@ void CG_LoadLocations(void)
 	// start parsing!
 	while (p < fLen)
 	{
-		// skip line breaks, so comments are detected at the start of every line
-		if (fBuffer[p] == '\n' || fBuffer[p] == '\r')
-		{
-			p++;
-			continue;
-		}
-
 		// check for the beginning of a comment
-		if (fBuffer[p] == '/')
+		if (fBuffer[p++] == '/')
 		{
-			// check for single line comment
-			if (fBuffer[p + 1] == '/')
+			//check for single line comment
+			if (fBuffer[p] == '/')
 			{
 				while (p < fLen && (fBuffer[p] != '\n' && fBuffer[p] != '\r'))
 				{
 					p++;
 				}
-				continue;
 			}
 			// check for multiline comment
-			else if (fBuffer[p + 1] == '*')
+			else if (fBuffer[p] == '*')
 			{
-				p += 2;
-				while (p < fLen && (fBuffer[p] != '*' || fBuffer[p + 1] != '/'))
+				p++;
+				while (p < fLen && (fBuffer[p] != '*' && fBuffer[p + 1] != '/'))
 				{
 					p++;
 				}
-				p += 2;
-				continue;
 			}
 		}
 

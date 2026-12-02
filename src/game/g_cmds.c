@@ -57,8 +57,7 @@ static qboolean G_MatchOnePlayer(int *plist, char *err, size_t len)
 
 	if (plist[0] == -1)
 	{
-		Q_strcat(err, len, "no connected player by that name or slot #\n");
-
+		Q_strcat(err, len, "no connected player by that name or slot #");
 		return qfalse;
 	}
 
@@ -71,24 +70,19 @@ static qboolean G_MatchOnePlayer(int *plist, char *err, size_t len)
 		line[0] = '\0';
 
 		Q_strcat(err, len, "more than one player name matches be more specific or use the slot #:\n");
-
 		for (p = plist; *p != -1; p++)
 		{
 			cl = &level.clients[*p];
-
 			if (cl->pers.connected == CON_CONNECTED)
 			{
 				Com_sprintf(line, MAX_NAME_LENGTH + 10, "%2i - %s^7\n", *p, cl->pers.netname);
-
 				if (strlen(err) + strlen(line) > len)
 				{
 					break;
 				}
-
 				Q_strcat(err, len, line);
 			}
 		}
-
 		return qfalse;
 	}
 
@@ -766,30 +760,15 @@ void Cmd_Give_f(gentity_t *ent, unsigned int dwCommand, int value)
 	{
 		int skill;
 
-		if (amount)
+		for (skill = SK_BATTLE_SENSE; skill < SK_NUM_SKILLS; skill++)
 		{
-			skill = (skillType_t)amount; // Change amount to skill, so that we can use amount properly
-
-			if (skill >= SK_BATTLE_SENSE && skill < SK_NUM_SKILLS)
+			if (!ent->client->sess.medals[skill])
 			{
-				++ent->client->sess.medals[skill];
-				ClientUserinfoChanged(ent - g_entities);
-			}
-			else
-			{
-				trap_SendServerCommand(ent - g_entities, va("print \"give medal <skill_no>: No valid skill '%i' (0-6).\n\"", skill));
+				ent->client->sess.medals[skill] = 1;
+				break; // add 1 medal, not all at once..
 			}
 		}
-		else
-		{
-			// give 1 medal of each
-			for (skill = SK_BATTLE_SENSE; skill < SK_NUM_SKILLS; skill++)
-			{
-				++ent->client->sess.medals[skill];
-			}
-
-			ClientUserinfoChanged(ent - g_entities);
-		}
+		ClientUserinfoChanged(ent - g_entities);
 		return;
 	}
 	if (give_all || Q_stricmpn(name, "health", 6) == 0 || Q_stricmpn(name, "hp", 2) == 0)
@@ -1387,13 +1366,6 @@ void G_TeamDataForString(const char *teamstr, int clientNum, team_t *team, spect
 qboolean G_DropItems(gentity_t *self)
 {
 	gitem_t *item = NULL;
-
-	// a following spectator or a limbo player has a copy of the followed player's playerstate
-	// including the flag powerups, but doesn't carry anything
-	if (self->client->sess.sessionTeam == TEAM_SPECTATOR || (self->client->ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)))
-	{
-		return qfalse;
-	}
 
 	// drop flag regardless
 	if (self->client->ps.powerups[PW_REDFLAG])
@@ -3497,10 +3469,9 @@ qboolean Cmd_CallVote_f(gentity_t *ent, unsigned int dwCommand, int fRefCommand)
 	{
 		level.voteInfo.voteTime = level.warmupTime - VOTE_TIME;
 	}
-	else if (g_gamestate.integer == GS_PLAYING && g_timelimit.value != 0.f && (level.startTime + level.timeDelta + (g_timelimit.value * 60000) - level.time < VOTE_TIME))
+	else if (g_gamestate.integer == GS_PLAYING && (level.startTime + (g_timelimit.value * 60000) - level.time < VOTE_TIME))
 	{
-		// timeDelta is the total match pause time, level.time keeps running during a pause
-		level.voteInfo.voteTime = level.startTime + level.timeDelta + (g_timelimit.value * 60000) - VOTE_TIME;
+		level.voteInfo.voteTime = level.startTime + (g_timelimit.value * 60000) - VOTE_TIME;
 	}
 	else
 	{
@@ -4229,14 +4200,7 @@ qboolean Do_Activate_f(gentity_t *ent, gentity_t *traceEnt)
 		ent->client->pmext.weapHeat[WP_DUMMY_MG42] = traceEnt->mg42weapHeat;
 		ent->client->ps.ammo[WP_DUMMY_MG42]        = traceEnt->mg42weapHeat;
 
-		if (!Q_stricmp(ent->classname, "misc_aagun"))
-		{
-			ent->client->ps.eFlags |= EF_AAGUN_ACTIVE;
-		}
-		else
-		{
-			ent->client->ps.eFlags |= EF_MG42_ACTIVE;
-		}
+		G_UseTargets(traceEnt, ent);     // added for Mike so mounting an MG42 can be a trigger event (let me know if there's any issues with this)
 	}
 	else if (((Q_stricmp(traceEnt->classname, "func_door") == 0) || (Q_stricmp(traceEnt->classname, "func_door_rotating") == 0)))
 	{

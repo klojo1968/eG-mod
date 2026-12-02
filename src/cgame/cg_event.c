@@ -132,27 +132,31 @@ static ID_INLINE char CG_ColorCharFromFloat(float val)
  * @param[in] ci
  * @param[in] color As spectator : 1st index is axis color, 2nd index is team kill color, 3rd is allies colors.
  *                  As player    : 1st index is enemy color, 2nd index is team kill color, 3rd is team mate color.
- * @param[out] name buffer getting colored
+ * @param[in,out] name player name to be colored
  * @param[in] same_team is team kill
  */
 static ID_INLINE void CG_ColorObituaryEntName(clientInfo_t *ci, vec4_t color, char *name, qboolean same_team)
 {
 	clientInfo_t *self = &cgs.clientinfo[cg.clientNum];
-	char         colorCode;
+	Q_CleanStr(name);
+	memmove(name + 2, name, strlen(name) + 1);
+	name[0] = '^';
 
 	if (same_team)
 	{
-		colorCode = CG_ColorCharFromFloat(color[1]);
+		name[1] = CG_ColorCharFromFloat(color[1]);
+		return;
 	}
-	else if (self->team != TEAM_SPECTATOR)
+
+	if (self->team != TEAM_SPECTATOR)
 	{
 		if (ci->team != self->team)
 		{
-			colorCode = CG_ColorCharFromFloat(color[0]);
+			name[1] = CG_ColorCharFromFloat(color[0]);
 		}
 		else
 		{
-			colorCode = CG_ColorCharFromFloat(color[2]);
+			name[1] = CG_ColorCharFromFloat(color[2]);
 		}
 	}
 	else
@@ -161,15 +165,13 @@ static ID_INLINE void CG_ColorObituaryEntName(clientInfo_t *ci, vec4_t color, ch
 		// Axis are red, Allies are green by default
 		if (ci->team == TEAM_AXIS)
 		{
-			colorCode = CG_ColorCharFromFloat(color[0]);
+			name[1] = CG_ColorCharFromFloat(color[0]);
 		}
 		else
 		{
-			colorCode = CG_ColorCharFromFloat(color[2]);
+			name[1] = CG_ColorCharFromFloat(color[2]);
 		}
 	}
-
-	Q_ColorizeString(colorCode, ci->name, name, MAX_NAME_LENGTH - 2);
 }
 
 /**

@@ -1904,7 +1904,6 @@ void G_ArmLandmine(gentity_t *traceEnt, gentity_t *ent)
 
 	trap_SendServerCommand(ent - g_entities, traceEnt->s.weapon == WP_POISON_MINE ? "cp \"Poison mine armed\" 1" : "cp \"Landmine armed\" 1");
 
-
 	// hint task completed
 	ent->lastTaskAchievedTime = level.time;
 
@@ -1960,7 +1959,6 @@ void G_DisarmLandmine(gentity_t *traceEnt, gentity_t *ent)
 
 	G_PrintClientSpammyCenterPrint(ent - g_entities, traceEnt->s.weapon == WP_POISON_MINE ? "Defusing poison mine..." : "Defusing landmine...");
 
-
 	if (traceEnt->health >= LANDMINE_TASK_COMPLETED)
 	{
 		mapEntityData_t *mEnt;
@@ -1994,7 +1992,7 @@ void G_DisarmLandmine(gentity_t *traceEnt, gentity_t *ent)
 
 /*
 ======================================================================
-TRIPMINE  - placing, arming and defusing
+TRIPMINE (Dirty Double Jump) - placing, arming and defusing
 ======================================================================
 */
 
@@ -2112,7 +2110,7 @@ void G_ArmTripmine(gentity_t *traceEnt, gentity_t *ent)
 
 	G_PrintClientSpammyCenterPrint(ent - g_entities, "Arming tripmine...");
 
-	
+
 	if (BG_IsSkillAvailable(ent->client->sess.skill, SK_EXPLOSIVES_AND_CONSTRUCTION, SK_ENGINEER_STAMINA))
 	{
 		traceEnt->health += LANDMINE_ARM_RATE * 2;
@@ -2408,6 +2406,8 @@ void G_DynamitePlantedAnnoucement(gentity_t *traceEnt, gentity_t *ent, gentity_t
 
 	traceEnt->etpro_misc_1 |= 1;    // planted
 
+	G_Script_ScriptEvent(hit, "dynamited", ent->client->sess.sessionTeam == TEAM_AXIS ? "axis" : "allies");
+
 	if (hit->s.eType == ET_OID_TRIGGER)
 	{
 		pm->s.effect3Time = hit->s.teamNum;
@@ -2453,8 +2453,6 @@ void G_DynamitePlantedAnnoucement(gentity_t *traceEnt, gentity_t *ent, gentity_t
 			G_LogPrintf("Dynamite_Plant: %d %s\n", (int)(traceEnt->parent - g_entities), hit->parent->track);
 		}
 	}
-	
-	G_Script_ScriptEvent(hit, "dynamited", ent->client->sess.sessionTeam == TEAM_AXIS ? "axis" : "allies");
 
 	// give explode score to guy who armed it
 	traceEnt->parent = ent;
@@ -4254,7 +4252,7 @@ gentity_t *weapon_grenadelauncher_fire(gentity_t *ent)
 	{
 		upangle *= 900;
 	}
-	else    // WP_DYNAMITE / WP_LANDMINE / WP_SATCHEL / WP_POISON_MINE  (WP_BOMB is thrown at grenade speed above)
+	else    // WP_DYNAMITE / WP_LANDMINE / WP_SATCHEL
 	{
 		upangle *= 400;
 	}
@@ -4734,8 +4732,8 @@ weapFireTable_t weapFireTable[] =
     { WP_BAZOOKA,              weapon_antitank_fire,        G_ExplodeMissile,           NULL,               ET_MISSILE,            EF_NONE,                    SVF_BROADCAST,                CONTENTS_NONE,   TR_LINEAR,      MISSILE_PRESTEP_TIME,  { { 0, 0, 0 }, { 0, 0, 0 } },                    { { 0, 0, 0 }, { 0, 0, 0 } },                    MASK_MISSILESHOT, 20000,     4,       0,     0,        999,         },
     { WP_MP34,                 Bullet_Fire,                 NULL,                       NULL,               ET_GENERAL,            EF_NONE,                    SVF_NONE,                     CONTENTS_NONE,   TR_LINEAR,      0,                     { { 0, 0, 0 }, { 0, 0, 0 } },                    { { 0, 0, 0 }, { 0, 0, 0 } },                    MASK_SHOT,        0,         0,       0,     0,        0,           },
     { WP_AIRSTRIKE,            NULL,                        NULL,                       NULL,               ET_MISSILE,            EF_NONE,                    SVF_BROADCAST,                CONTENTS_NONE,   TR_LINEAR,      MISSILE_PRESTEP_TIME,  { { 0, 0, 0 }, { 0, 0, 0 } },                    { { 0, 0, 0 }, { 0, 0, 0 } },                    MASK_MISSILESHOT, 0,         2,       0,     0,        20,          },
-    // think = G_FreeEntity: an unarmed tripmine disappears after nextThink ms
-    { WP_TRIPMINE,             weapon_tripmine_fire,        G_TripmineExpire,           NULL,               ET_MISSILE,            EF_NONE,                    SVF_BROADCAST,                CONTENTS_CORPSE, TR_STATIONARY,  0,                     { { -3.f, -3.f, -3.f }, { 3.f, 3.f, 3.f } },     { { -12.f, -12.f, -12.f }, { 12.f, 12.f, 12.f } },     MASK_MISSILESHOT, 15000,     0,       0,     0,        20,          },
+    // Dirty Double Jump - think = G_FreeEntity: an unarmed tripmine disappears after nextThink ms
+    { WP_TRIPMINE,             weapon_tripmine_fire,        G_TripmineExpire,              NULL,               ET_MISSILE,            EF_NONE,                    SVF_BROADCAST,                CONTENTS_CORPSE, TR_STATIONARY,  0,                     { { -3.f, -3.f, -3.f }, { 3.f, 3.f, 3.f } },     { { -12.f, -12.f, -12.f }, { 12.f, 12.f, 12.f } },     MASK_MISSILESHOT, 15000,     0,       0,     0,        20,          },
     // poison syringe: like WP_MEDIC_SYRINGE, a hitscan injection
     { WP_POISON_SYRINGE,       Weapon_PoisonSyringe,        NULL,                       NULL,               ET_GENERAL,            EF_NONE,                    SVF_NONE,                     CONTENTS_NONE,   TR_LINEAR,      0,                     { { 0, 0, 0 }, { 0, 0, 0 } },                    { { 0, 0, 0 }, { 0, 0, 0 } },                    MASK_SHOT,        0,         0,       0,     0,        0,           },
 	{ WP_BOMB,                 weapon_grenadelauncher_fire, G_ExplodeMissile,           NULL,               ET_MISSILE,            EF_BOUNCE_HALF | EF_BOUNCE, SVF_BROADCAST,                CONTENTS_NONE,   TR_GRAVITY,     MISSILE_PRESTEP_TIME,  { { -11.f, -11.f, 0.f }, { 11.f, 11.f, 10.f } }, { { -11.f, -11.f, 0.f }, { 11.f, 11.f, 10.f } }, MASK_MISSILESHOT, 2500,      0,       0,     0,        20,          },
