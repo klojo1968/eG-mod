@@ -661,7 +661,7 @@ static void I18N_RefreshLanguage(void)
 	}
 
 	trap_Cvar_VariableStringBuffer("fs_game", gameDir, sizeof(gameDir));
-	i18nTranslateMod = !gameDir[0] || !Q_stricmp(gameDir, MODNAME);
+	i18nTranslateMod = !gameDir[0] || !Q_stricmp(gameDir, MODNAME) || !Q_stricmp(gameDir, "legacy_eg");
 
 	if (!Q_stricmp(language, i18nLanguage) && i18nTranslateMod == i18nTranslateModLast)
 	{
