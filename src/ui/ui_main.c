@@ -1473,26 +1473,7 @@ void UI_LoadMenus(const char *menuFile, qboolean reset)
 	}
 
 	// we can now add elements which only work with ET:Legacy client
-	if (uiInfo.etLegacyClient)
-	{
-		trap_PC_AddGlobalDefine("ETLEGACY");
-
-		// allow detecting non release builds (snapshots etc.)
-		if (ETLEGACY_VERSION_IS_DEVELOPMENT_BUILD)
-		{
-			trap_PC_AddGlobalDefine("NON_RELEASE_BUILD");
-		}
-
-		// if the client is older than the mod, then it makes sense that there has been a new release which the user has not installed
-		if (LEGACY_PATCH_CLAMP(uiInfo.etLegacyClient) < LEGACY_PATCH_CLAMP(ETLEGACY_VERSION_INT))
-		{
-			trap_PC_AddGlobalDefine("OLD_CLIENT");
-		}
-	}
-	else
-	{
-		trap_PC_AddGlobalDefine("OLD_CLIENT");
-	}
+	// removed the client check from the mod menu
 
 #ifdef __ANDROID__
 	// Show the UI a bit differently on mobile devices
