@@ -1473,7 +1473,17 @@ void UI_LoadMenus(const char *menuFile, qboolean reset)
 	}
 
 	// we can now add elements which only work with ET:Legacy client
-	// removed the client check from the mod menu
+	if (uiInfo.etLegacyClient)
+	{
+		trap_PC_AddGlobalDefine("ETLEGACY");
+
+	}
+	else
+	{
+		trap_PC_AddGlobalDefine("OLD_CLIENT");
+	}
+
+
 
 #ifdef __ANDROID__
 	// Show the UI a bit differently on mobile devices
