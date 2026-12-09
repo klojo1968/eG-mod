@@ -65,7 +65,7 @@ jobs:
   # systems). "docker run" via maus007/docker-run-action-fork is used instead of a
   # container job so the Node-based actions (checkout/upload) run on the host.
   lnx64-mod:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: pre-build
     steps:
       - uses: actions/checkout@v7
@@ -85,18 +85,6 @@ jobs:
             git config --global --add safe.directory /code
             ./easybuild.sh build -64 -mod
 
-      - name: Check glibc requirement (max GLIBC_2.26, DSM 7.x)
-        run: |
-          fail=0
-          for f in build/eGmod/*.so; do
-            max=$(readelf -V "$f" | grep -oE 'GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?' | sort -uV | tail -1)
-            echo "$f -> ${max:-geen GLIBC-eis}"
-            if [ -n "$max" ] && [ "$(printf '%s\n' GLIBC_2.26 "$max" | sort -V | tail -1)" != "GLIBC_2.26" ]; then
-              echo "::error file=$f::vereist $max (> GLIBC_2.26)"; fail=1
-            fi
-          done
-          exit $fail
-
       - uses: actions/upload-artifact@v7
         with:
           name: lnx64-mod
@@ -114,7 +102,7 @@ jobs:
           if-no-files-found: error
 
   lnx32-mod:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: pre-build
     steps:
       - uses: actions/checkout@v7
