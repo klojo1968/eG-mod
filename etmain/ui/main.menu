@@ -160,37 +160,6 @@ menuDef {
 	BUTTON( 6, 207, MENU_WIDTH-12, 18, _("MSGID_MENU_MAIN_CREDITS"), .3, 14, close main ; open credits_etlegacy )
 	BUTTON( 6, 231, MENU_WIDTH-12, 18, _("MSGID_MENU_MAIN_QUIT"), .3, 14, clearFocus ; open quit )
 
-// Vanilla or old Legacy client warning //
-#ifdef OLD_CLIENT
-#define SECURITY_WIDTH	200
-	LABEL( __WINDOW_WIDTH/2-100-16, 368, SECURITY_WIDTH, 18, _("^1SECURITY INFORMATION"), .3, ITEM_ALIGN_CENTER, .5*SECURITY_WIDTH, 8 )
-	LABELWHITE( __WINDOW_WIDTH/2-100-16, 384, SECURITY_WIDTH, 9, _("You are running old software"), .2, ITEM_ALIGN_CENTER, .5*SECURITY_WIDTH, 8 )
-	// Yeah we have a Legacy client, but its old.
-	#ifdef ETLEGACY
-		LABEL( __WINDOW_WIDTH/2-100-16, 398, SECURITY_WIDTH, 9, _("We do recommend to\nupgrade your Legacy client"), .2, ITEM_ALIGN_CENTER, .5*SECURITY_WIDTH, 8 )
-	#else
-		LABEL( __WINDOW_WIDTH/2-100-16, 398, SECURITY_WIDTH, 9, _("We do recommend to\nupgrade your ET client"), .2, ITEM_ALIGN_CENTER, .5*SECURITY_WIDTH, 8 )
-	#endif
-	BUTTON( __WINDOW_WIDTH/2-100-16+6, 428, SECURITY_WIDTH-12, 18, _("UPGRADE NOW"), .3, 14, clearFocus ; uiScript validate_openURL "https://www.etlegacy.com" )
-#endif
-
-#ifdef NON_RELEASE_BUILD
-itemDef {
-	name "development_build_banner"
-	rect $evalint(__WINDOW_WIDTH/2-71) 0 110 13
-	text _("DEVELOPMENT BUILD")
-	textfont UI_FONT_ARIBLK_16
-	textscale   .19
-	textalign   ITEM_ALIGN_CENTER
-	textalignx  55
-	textaligny  10
-	style WINDOW_STYLE_FILLED
-	backcolor   1.00 0.34 0.00 .5
-	forecolor   0.90 0.90 0.90 1
-	visible     1
-	decoration
-}
-#endif
 
 // Version //
 LABEL( 2, 450, 132, 10, "^y"ETLEGACY_VERSION, .2, ITEM_ALIGN_LEFT, 0, 8 )
