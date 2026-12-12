@@ -1477,22 +1477,13 @@ void UI_LoadMenus(const char *menuFile, qboolean reset)
 	{
 		trap_PC_AddGlobalDefine("ETLEGACY");
 
-		// allow detecting non release builds (snapshots etc.)
-		if (ETLEGACY_VERSION_IS_DEVELOPMENT_BUILD)
-		{
-			trap_PC_AddGlobalDefine("NON_RELEASE_BUILD");
-		}
-
-		// if the client is older than the mod, then it makes sense that there has been a new release which the user has not installed
-		if (LEGACY_PATCH_CLAMP(uiInfo.etLegacyClient) < LEGACY_PATCH_CLAMP(ETLEGACY_VERSION_INT))
-		{
-			trap_PC_AddGlobalDefine("OLD_CLIENT");
-		}
 	}
 	else
 	{
 		trap_PC_AddGlobalDefine("OLD_CLIENT");
 	}
+
+
 
 #ifdef __ANDROID__
 	// Show the UI a bit differently on mobile devices
@@ -6380,6 +6371,39 @@ void UI_RunMenuScript(char **args)
 			trap_Cvar_Set("r_ext_multisample", va("%i", ui_r_ext_multisample));
 			trap_Cvar_Set("r_texturemode", ui_r_texturemode);
 			trap_Cvar_Set("r_ignorehwgamma", va("%i", ui_r_ignorehwgamma));
+
+			trap_Cvar_Set("ui_cl_lang", "");
+			trap_Cvar_Set("ui_r_mode", "");
+			trap_Cvar_Set("ui_rate", "");
+			trap_Cvar_Set("ui_cl_maxpackets", "");
+			trap_Cvar_Set("ui_cl_packetdup", "");
+			trap_Cvar_Set("ui_sensitivity", "");
+			trap_Cvar_Set("ui_r_colorbits", "");
+			trap_Cvar_Set("ui_r_fullscreen", "");
+			trap_Cvar_Set("ui_r_noborder", "");
+			trap_Cvar_Set("ui_r_centerwindow", "");
+			trap_Cvar_Set("ui_r_intensity", "");
+			trap_Cvar_Set("ui_r_mapoverbrightbits", "");
+			trap_Cvar_Set("ui_r_overBrightBits", "");
+			trap_Cvar_Set("ui_r_lodscale", "");
+			trap_Cvar_Set("ui_r_subdivisions", "");
+			trap_Cvar_Set("ui_r_picmip", "");
+			trap_Cvar_Set("ui_r_texturebits", "");
+			trap_Cvar_Set("ui_r_depthbits", "");
+			trap_Cvar_Set("ui_r_ext_compressed_textures", "");
+			trap_Cvar_Set("ui_r_finish", "");
+			trap_Cvar_Set("ui_r_dynamiclight", "");
+			trap_Cvar_Set("ui_r_allowextensions", "");
+			trap_Cvar_Set("ui_m_filter", "");
+			trap_Cvar_Set("ui_s_initsound", "");
+			trap_Cvar_Set("ui_s_khz", "");
+			trap_Cvar_Set("ui_s_sdlLevelSamps", "");
+			trap_Cvar_Set("ui_r_detailtextures", "");
+			trap_Cvar_Set("ui_r_ext_texture_filter_anisotropic", "");
+			trap_Cvar_Set("ui_r_ext_multisample", "");
+			trap_Cvar_Set("ui_cg_shadows", "");
+			trap_Cvar_Set("ui_r_texturemode", "");
+			trap_Cvar_Set("ui_r_ignorehwgamma", "");
 		}
 		else if (Q_stricmp(name, "profileCvarsGet") == 0)
 		{

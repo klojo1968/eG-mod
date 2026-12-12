@@ -642,14 +642,11 @@ void SpectatorThink(gentity_t *ent, usercmd_t *ucmd)
 
 		Pmove(&pm);
 
-		// Spectators can't activate: latched_buttons is never updated for them
-		// (only in ClientThink_real after this function returns), so this never fired.
-		// Cmd_Activate_f() would also not be safe for spectators, their health is max
-		// and a followed player's playerstate is copied into theirs.
-		//if (client->latched_buttons & BUTTON_ACTIVATE)
-		//{
-		//	Cmd_Activate_f(ent);
-		//}
+		// Activate - made it a latched event (occurs on keydown only)
+		if (client->latched_buttons & BUTTON_ACTIVATE)
+		{
+			Cmd_Activate_f(ent);
+		}
 
 		// save results of pmove
 		VectorCopy(client->ps.origin, ent->s.origin);
@@ -1611,11 +1608,11 @@ void ClientThink_real(gentity_t *ent)
 	VectorCopy(ent->r.mins, pm.mins);
 	VectorCopy(ent->r.maxs, pm.maxs);
 
-	pm.gametype            = g_gametype.integer;
-	pm.ltChargeTime        = level.fieldopsChargeTime[client->sess.sessionTeam - 1];
-	pm.soldierChargeTime   = level.soldierChargeTime[client->sess.sessionTeam - 1];
-	pm.engineerChargeTime  = level.engineerChargeTime[client->sess.sessionTeam - 1];
-	pm.medicChargeTime     = level.medicChargeTime[client->sess.sessionTeam - 1];
+	pm.gametype           = g_gametype.integer;
+	pm.ltChargeTime       = level.fieldopsChargeTime[client->sess.sessionTeam - 1];
+	pm.soldierChargeTime  = level.soldierChargeTime[client->sess.sessionTeam - 1];
+	pm.engineerChargeTime = level.engineerChargeTime[client->sess.sessionTeam - 1];
+	pm.medicChargeTime    = level.medicChargeTime[client->sess.sessionTeam - 1];
 	pm.covertopsChargeTime = level.covertopsChargeTime[client->sess.sessionTeam - 1];
 
 	pm.skill = client->sess.skill;
@@ -2376,14 +2373,6 @@ void ClientEndFrame(gentity_t *ent)
 
 	if ((ent->client->sess.sessionTeam == TEAM_SPECTATOR) || (ent->client->ps.pm_flags & PMF_LIMBO))
 	{
-		// Limbo players skip the pause compensation below; shift their charge
-		// timestamps as well so paused frames never count as recharge.
-		if (level.match_pause != PAUSE_NONE && (ent->client->ps.pm_flags & PMF_LIMBO))
-		{
-			ent->client->ps.classWeaponTime += level.frameTime;
-			ent->client->deathTime          += level.frameTime;
-		}
-
 		SpectatorClientEndFrame(ent);
 		return;
 	}
@@ -2466,13 +2455,6 @@ void ClientEndFrame(gentity_t *ent)
 		ent->lastHintCheckTime  += level.frameTime;
 		ent->pain_debounce_time += level.frameTime;
 		ent->s.onFireEnd        += level.frameTime;
-
-		// dead players anchor the sticky charge respawn reconstruction on
-		// deathTime, keep it in sync so paused frames never count as recharge
-		if (ent->client->ps.stats[STAT_HEALTH] <= 0)
-		{
-			ent->client->deathTime += level.frameTime;
-		}
 	}
 
 	// save network bandwidth

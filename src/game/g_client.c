@@ -1360,7 +1360,7 @@ void SetWolfSpawnWeapons(gclient_t *client)
 		if (BG_IsSkillAvailable(client->sess.skill, classInfo->classMiscWeapons[i].skill, classInfo->classMiscWeapons[i].minSkillLevel)
 		    && client->sess.skill[classInfo->classMiscWeapons[i].skill] >= classInfo->classMiscWeapons[i].minSkillLevel)
 		{
-			// tripmines are optional 
+			// tripmines are optional (Dirty Double Jump)
 			if (weaponClassInfo->weapon == WP_TRIPMINE && !G_TripminesOn())
 			{
 				continue;
@@ -1804,7 +1804,7 @@ void ClientUserinfoChanged(int clientNum)
 	char       userinfo[MAX_INFO_STRING];
 	char       configStr[MAX_INFO_STRING] = { 0 };
 	char       skillStr[16]               = "";
-	char       medalStr[35]               = ""; // 4 digits * 7 skills + 6 separators + 1 string ending
+	char       medalStr[16]               = "";
 
 	client->ps.clientNum = clientNum;
 
@@ -2071,9 +2071,10 @@ void ClientUserinfoChanged(int clientNum)
 	for (i = 0; i < SK_NUM_SKILLS; i++)
 	{
 		Q_strcat(skillStr, sizeof(skillStr), va("%i", client->sess.skill[i]));
-
-		// we cap the maximum of medal to 4 digits ... hoping no one will ever won so much
-		Q_strcat(medalStr, sizeof(medalStr), va("%i ", client->sess.medals[i] >= 9999 ? 9999 : client->sess.medals[i]));
+		Q_strcat(medalStr, sizeof(medalStr), va("%i", client->sess.medals[i]));
+		// FIXME: Gordon: wont this break if medals > 9 arnout?
+		// Medal count is tied to skill count :()
+		// er, it's based on >> skill per map, so for a huuuuuuge campaign it could break...
 	}
 
 	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
@@ -3475,7 +3476,6 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 	// initialize animations and other things
 	client->ps.commandTime           = level.time - 100;
 	ent->client->pers.cmd.serverTime = level.time;
-	ent->client->realCmdServerTime   = level.time;
 
 	ClientThink(ent - g_entities);
 

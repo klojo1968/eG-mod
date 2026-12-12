@@ -127,8 +127,7 @@ void TossWeapons(gentity_t *self)
 	    case WP_NONE:
 	    case WP_KNIFE:
 	    case WP_DYNAMITE:
-		case WP_BOMB:
-		case WP_ARTY:
+	    case WP_ARTY:
 	    case WP_MEDIC_SYRINGE:
 	    case WP_SMOKETRAIL:
 	    case WP_MAPMORTAR:
@@ -1897,9 +1896,7 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 		{
 			targ->client->ps.persistant[PERS_ATTACKER] = attacker->s.number;
 
-			// only record damage dealt to a live target, so corpse/gib hits
-			// can't feed kill assists or team bleed complaints of a later death
-			if (attacker->client && take > 0 && wasAlive)
+			if (attacker->client)
 			{
 				targ->client->dmgReceivedSts[attacker->s.number].damageReceived += take;
 				targ->client->dmgReceivedSts[attacker->s.number].mods            = mod;
@@ -1913,8 +1910,8 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 		// poison ticks (up to 20 a second) give no screen blood and no view kick
 		if (mod != MOD_POISON)
 		{
-		targ->client->damage_blood     += take;
-		targ->client->damage_knockback += knockback;
+			targ->client->damage_blood     += take;
+			targ->client->damage_knockback += knockback;
 		}
 
 		if (dir)
@@ -2388,8 +2385,8 @@ qboolean G_RadiusDamage(vec3_t origin, gentity_t *inflictor, gentity_t *attacker
 		flags |= DAMAGE_HALF_KNOCKBACK;
 	}
 	else if (mod == MOD_POISON_MINE || mod == MOD_POISON_BOMB)
-		 {
-		flags |= DAMAGE_NO_KNOCKBACK;
+		{
+			flags |= DAMAGE_NO_KNOCKBACK;
 		}
 	if (radius < 1)
 	{

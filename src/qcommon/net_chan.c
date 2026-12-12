@@ -370,8 +370,7 @@ qboolean Netchan_Process(netchan_t *chan, msg_t *msg)
 			return qfalse;
 		}
 
-		// the message is copied after the 4 byte sequence number
-		if (chan->fragmentLength > msg->maxsize - 4)
+		if (chan->fragmentLength > msg->maxsize)
 		{
 			Com_Printf("%s:fragmentLength %i > msg->maxsize\n"
 			           , NET_AdrToString(&chan->remoteAddress),
