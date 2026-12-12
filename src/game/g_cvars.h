@@ -102,16 +102,26 @@ extern vmCvar_t g_filterBan;
 extern vmCvar_t pmove_fixed;
 extern vmCvar_t pmove_msec;
 
+// GRINCH added for egmod
+
 extern vmCvar_t g_tripmines;
+extern vmCvar_t g_poisonmine;
 extern vmCvar_t team_maxTripmines;
 extern vmCvar_t g_tripmineTimeout;
 extern vmCvar_t g_poison;
 extern vmCvar_t g_poisonClasses;
 extern vmCvar_t g_poisonLevel;
+extern vmCvar_t g_m97;
+extern vmCvar_t g_m97Classes;
+extern vmCvar_t g_m97Level;
+
 extern vmCvar_t g_weapons;
 extern vmCvar_t g_damageweapons;
 extern vmCvar_t n_preciseLandmineTrigger;
 extern vmCvar_t g_tripmineArmTime;
+
+// GRINCH END
+
 extern vmCvar_t g_scriptName;               ///< name of script file to run (instead of default for that map)
 extern vmCvar_t g_scriptDebug;              ///< what level of detail do we want script printing to go to.
 extern vmCvar_t g_scriptDebugLevel;         ///< filter out script debug messages from other entities
@@ -131,7 +141,6 @@ extern vmCvar_t g_covertopsChargeTime;
 
 extern vmCvar_t g_debugConstruct;
 extern vmCvar_t g_landminetimeout;
-extern vmCvar_t g_poisonmine;
 
 /// How fast do SP player and allied bots move?
 extern vmCvar_t g_movespeed;
