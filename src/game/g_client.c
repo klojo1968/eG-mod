@@ -1387,12 +1387,22 @@ void SetWolfSpawnWeapons(gclient_t *client)
 		}
 	}
 
+	//GRINCH added for EGmod
+
+
 	// poison syringe (g_poison, g_poisonClasses, g_poisonLevel; NitMod rule: Light Weapons 4).
 	// NitMod gives 4 injections (3 spare + 1 loaded), up to 8 with ammo packs.
 	if (G_PoisonSyringeAllowed(client))
 	{
 		AddWeaponToPlayer(client, WP_POISON_SYRINGE, 3, 1, qfalse);
 	}
+	// NitMod gives 4 injections (3 spare + 1 loaded), up to 8 with ammo packs.
+	if (G_M97Allowed(client))
+	{
+		AddWeaponToPlayer(client, WP_M97, 12, 6, qfalse);
+	}
+
+	//GRINCH END
 }
 
 /**

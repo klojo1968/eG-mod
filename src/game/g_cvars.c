@@ -120,14 +120,23 @@ vmCvar_t pmove_msec;
 vmCvar_t g_tripmines;
 vmCvar_t g_tripmineTimeout;
 
-vmCvar_t g_poison;
-vmCvar_t g_poisonClasses;
-vmCvar_t g_poisonLevel;
+// GRINCH added for EG fun settinghs.
+vmCvar_t g_poison;						// g_poison(0 off, 1 on)
+vmCvar_t g_poisonClasses;				// g_poisonClasses(1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops; 0 = all)
+vmCvar_t g_poisonLevel;					// g_poisonLevel(0-4, 0 = all, 1 = level 1, 2 = level 2, 3 = level 3, 4 = level 4)
+vmCvar_t g_m97;							// g_m97(0 off, 1 on)
+vmCvar_t g_m97Classes;					// g_m97Classes(1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops; 0 = all)
+vmCvar_t g_m97Level;					// g_m97Level(0-4, 0 = all, 1 = level 1, 2 = level 2, 3 = level 3, 4 = level 4)
+
 vmCvar_t g_weapons;
-vmCvar_t g_damageweapons;
 vmCvar_t n_preciseLandmineTrigger;
 vmCvar_t g_tripmineArmTime;
 vmCvar_t g_scriptName; // name of script file to run (instead of default for that map)
+
+
+// GRINCH ended
+
+vmCvar_t g_damageweapons;
 
 vmCvar_t g_developer;
 
@@ -481,6 +490,8 @@ cvarTable_t gameCvarTable[] =
 
 	{ &pmove_fixed,                       "pmove_fixed",                       "0",                          CVAR_SYSTEMINFO,                                 0, qfalse, qfalse },
 	{ &pmove_msec,                        "pmove_msec",                        "8",                          CVAR_SYSTEMINFO,                                 0, qfalse, qfalse },
+	// GRINCH added for egmod
+
 	{ &g_tripmines,                       "g_tripmines",                       "1",                          CVAR_SERVERINFO | CVAR_LATCH,                    0, qfalse, qfalse },     // 0 = off, 1 = engineers spawn with a tripmine
 	{ &g_tripmineTimeout,                 "g_tripmineTimeout",                 "1",                          0,                                               0, qfalse, qfalse },     // 1 = remove a player's tripmines when he leaves or changes team
 	{ &g_tripmineArmTime,                 "g_tripmineArmTime",                 "3000",                       0,                                               0, qfalse, qfalse },     // ms between "Tripmine armed" and the laser going live (time for the engineer to step out of it), min 250
@@ -488,9 +499,16 @@ cvarTable_t gameCvarTable[] =
 	{ &g_poison,                          "g_poison",                          "2",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // bitflags, 0 = off. 1: poison syringe, medic syringe cures. 2: health packs and cabinets also cure. 4: slow poison (10 HP / 1.5 s). 8: the poisoner's own packs don't cure. 16: teammates can be poisoned
 	{ &g_poisonClasses,                   "g_poisonClasses",                   "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // classes that get the poison syringe: 1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops; 0 = all classes
 	{ &g_poisonLevel,                     "g_poisonLevel",                     "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // Light Weapons level needed for the poison syringe (0 = everyone, NitMod default 4)
+	{ &g_m97,							  "g_m97",							   "1",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // bitflags, 0 = off. 1:M97 on
+	{ &g_m97Classes,                      "g_m97Classes",                      "6",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // classes that get the M97: 1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops; 0 = all classes
+	{ &g_m97Level,                        "g_m97Level",                        "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // Light Weapons level needed for the M97 (0 = everyone, NitMod default 4)
+
+
 	{ &g_weapons,                         "g_weapons",                         "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // NitMod compatible bitflags: 32768 tripmines (same as g_tripmines 1)
 	{ &g_damageweapons,                   "g_damageweapons",                   "32",                         0,                                               0, qfalse, qfalse },     // NitMod compatible bitflags: 32 tripmines can be shot and destroyed
 	{ &n_preciseLandmineTrigger,          "n_preciseLandmineTrigger",          "0",                          0,                                               0, qfalse, qfalse },     // 1 = a landmine only triggers when your bounding box touches the mine's, instead of the distance check
+
+	// GRINCH end
 
 	{ &g_scriptName,                      "g_scriptName",                      "",                           CVAR_CHEAT,                                      0, qfalse, qfalse },
 

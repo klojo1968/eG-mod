@@ -886,6 +886,43 @@ qboolean ClientInactivityTimer(gclient_t *client)
 	return qtrue;
 }
 
+
+// GRINCH added for EGmod
+
+/**
+ * @brief  may this player carry the poison syringe? Needs g_poison, a class listed in
+ * g_m97Classes (1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops; 0 = all) and at least
+ * g_m97Level in Light Weapons. The level is recalculated first: a new session starts at level 0 and is
+ * only recalculated when XP comes in, which matters on servers giving free levels (skill_* "-1").
+ * @param[in,out] client
+ * @return
+ */
+qboolean G_M97Allowed(gclient_t* client)
+{
+	int level = Com_Clamp(0, NUM_SKILL_LEVELS - 1, g_m97Level.integer);
+
+	if (!client || !g_m97.integer)
+	{
+		return qfalse;
+	}
+
+	if (client->sess.sessionTeam != TEAM_AXIS && client->sess.sessionTeam != TEAM_ALLIES)
+	{
+		return qfalse;
+	}
+
+	if (g_m97Classes.integer && !(g_m97Classes.integer & (1 << client->sess.playerType)))
+	{
+		return qfalse;
+	}
+
+	G_SetPlayerSkill(client, SK_LIGHT_WEAPONS);
+
+	return client->sess.skill[SK_LIGHT_WEAPONS] >= level ? qtrue : qfalse;
+}
+
+
+
 /**
  * @brief  may this player carry the poison syringe? Needs g_poison, a class listed in
  * g_poisonClasses (1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops; 0 = all) and at least
@@ -917,6 +954,7 @@ qboolean G_PoisonSyringeAllowed(gclient_t *client)
 
 	return client->sess.skill[SK_LIGHT_WEAPONS] >= level ? qtrue : qfalse;
 }
+
 
 /**
  * @brief  poison a player (poison syringe). A second injection makes the
@@ -1052,6 +1090,11 @@ void G_PoisonThink(gentity_t *ent)
 
 	G_Damage(ent, attacker, attacker, NULL, NULL, damage, DAMAGE_NO_KNOCKBACK, MOD_POISON);
 }
+
+
+
+// GRINCH end
+
 
 /**
  * @brief Actions that happen once a second

@@ -271,11 +271,17 @@ void G_UpgradeSkill(gentity_t *ent, skillType_t skill)
 	}
 
 	// reaching g_poisonLevel in Light Weapons hands out the poison syringe straight away (otherwise at the next spawn)
-	if (skill == SK_LIGHT_WEAPONS && ent->health > 0 && !COM_BitCheck(ent->client->ps.weapons, WP_POISON_SYRINGE) &&
+	if (skill == SK_FIRST_AID && ent->health > 0 && !COM_BitCheck(ent->client->ps.weapons, WP_POISON_SYRINGE) &&
 	    G_PoisonSyringeAllowed(ent->client))
 	{
 		AddWeaponToPlayer(ent->client, WP_POISON_SYRINGE, 3, 1, qfalse);
-		trap_SendServerCommand(ent - g_entities, "cp \"You have a poison syringe (weapon bank 5)\" 1");
+		trap_SendServerCommand(ent - g_entities, "cp \"You have a poison syringe (weapon bank 1)\" 1");
+	}
+	// reaching g_m97Level in Light Weapons hands out the poison syringe straight away (otherwise at the next spawn)
+	if (skill == SK_LIGHT_WEAPONS && ent->health > 0 && !COM_BitCheck(ent->client->ps.weapons, WP_M97) &&
+		G_M97Allowed(ent->client))
+	{
+		trap_SendServerCommand(ent - g_entities, "cp \"You have a M97 (weapon bank 5) at next spawn\" 1");
 	}
 }
 

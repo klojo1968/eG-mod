@@ -2254,6 +2254,8 @@ void G_CurePoison(gentity_t *ent);
 void G_PoisonThink(gentity_t *ent);
 qboolean G_PoisonCuredBy(gentity_t *ent, gentity_t *healer);
 qboolean G_PoisonSyringeAllowed(gclient_t *client);
+qboolean G_M97Allowed(gclient_t* client);
+
 gentity_t *Weapon_PoisonSyringe(gentity_t *ent);
 void G_TripmineThink(gentity_t *self);
 void G_TripmineDie(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, meansOfDeath_t mod);
