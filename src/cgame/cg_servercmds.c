@@ -258,14 +258,17 @@ void CG_ParseServerinfo(void)
 	trap_Cvar_Set("g_bluelimbotime", Info_ValueForKey(info, "g_bluelimbotime"));
 	cg_bluelimbotime.integer = Q_atoi(Info_ValueForKey(info, "g_bluelimbotime"));
 	cgs.weaponRestrictions   = Q_atoi(Info_ValueForKey(info, "g_heavyWeaponRestriction")) * 0.01f;
+// **grinch** added the new shader flag.
 	cgs.serverMiscFlags      = Q_atoi(Info_ValueForKey(info, "g_misc")); // G_MISC_COLOURED_MINES
-
+// **grinch** end change
 	cgs.minclients = Q_atoi(Info_ValueForKey(info, "g_minGameClients")); //  overloaded for ready counts
 
 	// make this available for ingame_callvote
 	trap_Cvar_Set("cg_ui_voteFlags", ((authLevel.integer == RL_NONE) ? Info_ValueForKey(info, "voteFlags") : "0"));
-cgs.doubleJump = atoi(Info_ValueForKey(info, "g_doubleJump"));
+// **grinch** the double jump valuies the server has set	
+	cgs.doubleJump = atoi(Info_ValueForKey(info, "g_doubleJump"));
 	cgs.doubleJumpHeight = atof(Info_ValueForKey(info, "g_doubleJumpHeight"));
+// **grinch** end change
 }
 
 /**
@@ -940,7 +943,9 @@ void CG_TeamRestrictionsChanged(void)
 	Q_strncpyz(cg.maxRockets, Info_ValueForKey(info, "w3"), sizeof(cg.maxRockets));
 	Q_strncpyz(cg.maxRiflegrenades, Info_ValueForKey(info, "w4"), sizeof(cg.maxRiflegrenades));
 	Q_strncpyz(cg.maxLandmines, Info_ValueForKey(info, "w5"), sizeof(cg.maxLandmines));
+// **grinch** tripmine restrictions
 	Q_strncpyz(cg.maxTripmines, Info_ValueForKey(info, "w6"), sizeof(cg.maxTripmines));
+// **grinch** end change
 	cg.maxPlayers = Q_atoi(Info_ValueForKey(info, "m"));
 }
 

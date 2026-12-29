@@ -2062,8 +2062,10 @@ static void CG_ScanForCrosshairEntity()
 			cg.crosshairClientNoShoot      = qfalse;
 		}
 
+// **grinch** added tripmine and gasmine under (IS_LANDMINE_WEAPON)	
 		// is a dynamite or landmine and server allow displaying owner name (g_misc cvar)
 		if ((cent->currentState.weapon == WP_DYNAMITE || IS_LANDMINE_WEAPON(cent->currentState.weapon) || cent->currentState.weapon == WP_SATCHEL || cent->currentState.weapon == WP_TRIPMINE)
+// **grinch** end change
 		    && cgs.clientinfo[cg.snap->ps.clientNum].team == cent->currentState.teamNum
 		    && cent->currentState.otherEntityNum < MAX_CLIENTS)
 		{
@@ -2446,21 +2448,25 @@ void CG_DrawCrosshairNames(hudComponent_t *comp)
 					case WP_DYNAMITE:
 						weaponText = "Dynamite";
 						break;
+// **grinch** added throwable BOMB
 					case WP_BOMB:
 						weaponText = "Bomb";
 						break;
+// **grinch** end change
 					case WP_LANDMINE:
 						weaponText = "Landmine";
 						break;
 					case WP_SATCHEL:
 						weaponText = "Satchel Charge";
 						break;
+// **grinch** added tripmine and poison mine
 					case WP_TRIPMINE:
 						weaponText = "Tripmine";
 						break;
 					case WP_POISON_MINE:
 						weaponText = "Poison Mine";
 						break;
+// **grinch** end change
 					default:
 						weaponText = "Unknown weapon";
 						break;

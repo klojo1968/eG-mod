@@ -522,6 +522,16 @@ void G_CheckForCursorHints(gentity_t *ent)
 
 	dist = VectorDistanceSquared(offset, tr->endpos);
 
+	// class stealing shows the uniform hint and its progress bar; a medic holding a syringe keeps the revive hint
+	if (tr->entityNum >= 0 && tr->entityNum < ENTITYNUM_WORLD && dist <= Square(CH_CORPSE_DIST)
+	    && G_CanStealClass(ent, &g_entities[tr->entityNum])
+	    && !(g_entities[tr->entityNum].client && ps->stats[STAT_PLAYER_CLASS] == PC_MEDIC && ps->weapon == WP_MEDIC_SYRINGE))
+	{
+		ps->serverCursorHint    = HINT_UNIFORM;
+		ps->serverCursorHintVal = MIN(g_entities[tr->entityNum].classProgress, 255);
+		return;
+	}
+
 	if (zooming)
 	{
 		hintDist = CH_MAX_DIST_ZOOM;

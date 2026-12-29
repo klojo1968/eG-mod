@@ -193,8 +193,9 @@ static qboolean CG_ParseWeaponConfig(const char *filename, weaponInfo_t *wi)
 
 			if (atoi(token))
 			{
+// **grinch** changed for SHOTGUN
 				wi->weapAnimations[i].moveSpeed |= (1 << 7);      // animated weapon flag, bit 7 (kept fixed: W_MAX_PARTS grew to 8 and bit 8 is the hide bit of part 0)
-
+// **grinch** end change
 			}
 
 			token = COM_Parse(&text_p);     // barrel hide bits (so objects can be flagged to not be drawn during all sequences (a reloading hand that comes in from off screen for that one animation for example)
@@ -1266,7 +1267,7 @@ static qboolean CG_RW_ParseClient(int handle, weaponInfo_t *weaponInfo)
 		{
 			break;
 		}
-
+// **grinch** we need to added this for the shotgun modell which needed the scaleFirstPerson for correct display scale
 		if (!Q_stricmp(token.string, "scaleFirstPerson"))
 		{
 			if (!PC_Float_Parse(handle, &weaponInfo->scaleFirstPerson))
@@ -1275,6 +1276,7 @@ static qboolean CG_RW_ParseClient(int handle, weaponInfo_t *weaponInfo)
 			}
 		}
 		else if (!Q_stricmp(token.string, "standModel"))
+// **grinch** end change	
 		{
 			if (!PC_String_ParseNoAlloc(handle, filename, sizeof(filename)))
 			{

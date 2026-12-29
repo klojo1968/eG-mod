@@ -2289,10 +2289,12 @@ static void CG_PlayerSprites(centity_t *cent)
 		{
 			CG_PlayerFloatSprite(cent, cgs.media.spawnInvincibleShader, height, numIcons++, NULL);
 		}
+// **grinch** is the player poisoned, but not dead?
 		if ((cent->currentState.eFlags & EF_POISONED) && !(cent->currentState.eFlags & EF_DEAD))
 		{
 			CG_PlayerFloatSprite(cent, cgs.media.poisonedShader, height, numIcons++, NULL);
 		}
+// **grinch** end change
 		if (cent->currentState.powerups & (1 << PW_OPS_DISGUISED) && cgs.clientinfo[cg.clientNum].shoutcaster)
 		{
 			CG_PlayerFloatSprite(cent, cgs.media.disguisedShader, height, numIcons++, NULL);
@@ -2310,12 +2312,12 @@ static void CG_PlayerSprites(centity_t *cent)
 		CG_PlayerFloatSprite(cent, cgs.media.spawnInvincibleShader, height, numIcons++, NULL);
 	}
 
-	// poisoned players (EF_POISONED) get the poison icon, seen by everyone
+// **grinch** Poisoned players (EF_POISONED) get the poison icon, seen by everyone
 	if ((cent->currentState.eFlags & EF_POISONED) && !(cent->currentState.eFlags & EF_DEAD))
 	{
 		CG_PlayerFloatSprite(cent, cgs.media.poisonedShader, height, numIcons++, NULL);
 	}
-
+// **grinch** end change
 	// If this client is a medic, draw a 'revive' icon over
 	// dead players that are not in limbo yet.
 	if ((cent->currentState.eFlags & EF_DEAD)

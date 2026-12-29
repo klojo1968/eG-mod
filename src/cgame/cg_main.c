@@ -1138,8 +1138,9 @@ static void CG_RegisterGraphics(void)
 	cgs.media.panzerfaustBrassModel = trap_R_RegisterModel("models/weapons2/shells/pf_shell.md3");
 
 	cgs.media.smallgunBrassModel = trap_R_RegisterModel("models/weapons2/shells/sm_shell.md3");
+// **grinch** SHotgun model
 	cgs.media.shotgunBrassModel = trap_R_RegisterModel("models/weapons2/shells/shotgun.md3");
-
+// **grinch** end change
 	// wolf debris
 	cgs.media.debBlock[0] = trap_R_RegisterModel("models/mapobjects/debris/brick1.md3");
 	cgs.media.debBlock[1] = trap_R_RegisterModel("models/mapobjects/debris/brick2.md3");
@@ -1170,7 +1171,9 @@ static void CG_RegisterGraphics(void)
 	cgs.media.spawnInvincibleShader = trap_R_RegisterShader("sprites/shield");
 	cgs.media.scoreEliminatedShader = trap_R_RegisterShader("sprites/skull");
 	cgs.media.medicReviveShader     = trap_R_RegisterShader("sprites/medic_revive");
+// **grinch** poisoned
 	cgs.media.poisonedShader        = trap_R_RegisterShader("sprites/poisoned");    
+// **grinch** end change
 	cgs.media.medicReviveShader2    = trap_R_RegisterShader("sprites/medic_revive2");
 	cgs.media.disguisedShader       = trap_R_RegisterShader("sprites/undercover");
 

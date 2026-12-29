@@ -579,6 +579,8 @@ struct gentity_s
 	int lastSurfaceFlags;
 
 	qboolean classStolen;                       ///< corpses: class already taken (g_classChange)
+	int classProgress;                          ///< class stealing progress, 0 - 250
+	int classProgressTime;                      ///< level.time of the last progress step
 };
 
 /**
@@ -2153,6 +2155,8 @@ void G_PredictPmove(gentity_t *ent, float frametime);
 #define BODY_CLASS(ENT) ENT->s.modelindex2
 #define BODY_CHARACTER(ENT) ENT->s.onFireStart
 #define BODY_LAST_ACTIVATE(ENT) ENT->s.time
+
+qboolean G_CanStealClass(gentity_t *ent, gentity_t *traceEnt);
 
 void Cmd_FireTeam_MP_f(gentity_t *ent, unsigned int dwCommand, int value);
 
