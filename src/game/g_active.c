@@ -1423,7 +1423,7 @@ static void G_Goomba(gentity_t *ent, qboolean wasAirborne, float fallSpeed)
 {
 	int       victimNum = ent->client->ps.groundEntityNum;
 	int       flags     = g_goombaFlags.integer;
-	int       damage;
+	int       damage, health;
 	gentity_t *victim;
 	qboolean  teammate, hop;
 
@@ -1467,7 +1467,14 @@ static void G_Goomba(gentity_t *ent, qboolean wasAirborne, float fallSpeed)
 	damage = (flags & GOOMBA_INSTAGIB) ? GIB_DAMAGE(victim->health) : g_goomba.integer;
 
 	// friendly fire and spawn protection are handled by G_Damage
+	health = victim->health;
 	G_Damage(victim, ent, ent, NULL, NULL, damage, 0, MOD_GOOMBA);
+
+	// only when the stomp actually hurt
+	if (victim->health < health)
+	{
+		G_Sound(victim, G_SoundIndex(GOOMBA_SOUND));
+	}
 }
 
 /**

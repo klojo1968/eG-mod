@@ -2778,6 +2778,8 @@ fieldtype_t GetFieldType(const char *fieldname);
 void G_MapVoteInfoWrite(void);
 void G_MapVoteInfoRead(void);
 
+#define GOOMBA_SOUND            "sound/jetpilot/goomba.wav"
+
 // g_goombaFlags flags
 #define GOOMBA_ENEMIES_ONLY     BIT(0)
 #define GOOMBA_NO_HOP_DAMAGE    BIT(1)

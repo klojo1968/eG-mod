@@ -1867,6 +1867,13 @@ void G_InitGame(int levelTime, int randomSeed, int restart, int etLegacyServer, 
 	// parse the key/value pairs and spawn gentities
 	G_SpawnEntitiesFromString();
 
+	if (!G_SoundIndex(GOOMBA_SOUND))
+	{
+		G_SoundIndex("sound/player/gib.wav");
+	}
+
+		// register early so clients load it with the map
+
 	// debris test
 	G_LinkDebris();
 
