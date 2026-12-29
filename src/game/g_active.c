@@ -1188,6 +1188,11 @@ void G_FallDamage(gentity_t *ent, int event)
 		return;      // not in the player model
 	}
 
+	if (ent->client->goombaSoftLanding)
+	{
+		return;      // a player cushioned the fall (g_goombaFlags 8)
+	}
+
 	if (event == EV_FALL_NDIE)
 	{
 		// this damage is used for stats (pushing players to death) - ensure we gib
@@ -1402,6 +1407,69 @@ void WolfFindMedic(gentity_t *self)
 	}
 }
 
+// a landing faster than this is a drop, slower is a hop (a normal jump lands at about 270)
+#define GOOMBA_HOP_SPEED     300.f
+#define GOOMBA_MIN_SPEED     100.f  ///< ignore ground flicker while riding on someone
+#define GOOMBA_REPEAT_TIME   500    ///< ms before the same player can be stomped again
+
+/**
+ * @brief G_Goomba - damage a player who was just landed on (g_goomba, g_goombaFlags)
+ *
+ * @param[in,out] ent         Player who may have landed
+ * @param[in]     wasAirborne Had no ground entity before Pmove
+ * @param[in]     fallSpeed   Downward speed before Pmove
+ */
+static void G_Goomba(gentity_t *ent, qboolean wasAirborne, float fallSpeed)
+{
+	int       victimNum = ent->client->ps.groundEntityNum;
+	int       flags     = g_goombaFlags.integer;
+	int       damage;
+	gentity_t *victim;
+	qboolean  teammate, hop;
+
+	ent->client->goombaSoftLanding = qfalse;
+
+	if (g_goomba.integer <= 0 || !wasAirborne || fallSpeed < GOOMBA_MIN_SPEED || ent->health <= 0
+	    || victimNum < 0 || victimNum >= MAX_CLIENTS)
+	{
+		return;
+	}
+
+	victim = &g_entities[victimNum];
+
+	if (!victim->inuse || !victim->client || victim->health <= 0)
+	{
+		return;
+	}
+
+	if (flags & GOOMBA_SOFT_LANDING)
+	{
+		ent->client->goombaSoftLanding = qtrue;
+	}
+
+	teammate = OnSameTeam(ent, victim);
+	hop      = fallSpeed <= GOOMBA_HOP_SPEED;
+
+	if ((teammate && (flags & GOOMBA_ENEMIES_ONLY))
+	    || (hop && (flags & GOOMBA_NO_HOP_DAMAGE))
+	    || (hop && teammate && (flags & GOOMBA_NO_TEAM_HOP)))
+	{
+		return;
+	}
+
+	if (ent->client->goombaTime[victimNum] && level.time - ent->client->goombaTime[victimNum] >= 0
+	    && level.time - ent->client->goombaTime[victimNum] < GOOMBA_REPEAT_TIME)
+	{
+		return;
+	}
+	ent->client->goombaTime[victimNum] = level.time;
+
+	damage = (flags & GOOMBA_INSTAGIB) ? GIB_DAMAGE(victim->health) : g_goomba.integer;
+
+	// friendly fire and spawn protection are handled by G_Damage
+	G_Damage(victim, ent, ent, NULL, NULL, damage, 0, MOD_GOOMBA);
+}
+
 /**
  * @brief This will be called once for each client frame, which will
  * usually be a couple times for each server frame on fast clients.
@@ -1415,6 +1483,8 @@ void ClientThink_real(gentity_t *ent)
 {
 	int       msec, oldEventSequence;
 	pmove_t   pm;
+	qboolean  wasAirborne;
+	float     fallSpeed;
 	usercmd_t *ucmd;
 	gclient_t *client = ent->client;
 
@@ -1684,7 +1754,13 @@ void ClientThink_real(gentity_t *ent)
 
 	pm.activateLean = client->pers.activateLean;
 
+	wasAirborne = client->ps.pm_type == PM_NORMAL && client->ps.groundEntityNum == ENTITYNUM_NONE;
+	fallSpeed   = -client->ps.velocity[2];
+
 	Pmove(&pm); // monsterslick
+
+	// before ClientEvents, which applies fall damage
+	G_Goomba(ent, wasAirborne, fallSpeed);
 
 	// server cursor hints
 	// bots don't need to check for cursor hints

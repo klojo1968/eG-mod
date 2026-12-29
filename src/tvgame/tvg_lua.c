@@ -2695,6 +2695,7 @@ static void TVG_RegisterModConstants(lua_vm_t *vm)
 	lua_regconstinteger(vm->L, MOD_POISON_MINE);
 	lua_regconstinteger(vm->L, MOD_POISON_BOMB);
 	lua_regconstinteger(vm->L, MOD_M97);
+	lua_regconstinteger(vm->L, MOD_GOOMBA);
 	lua_regconstinteger(vm->L, MOD_NUM_MODS);
 }
 

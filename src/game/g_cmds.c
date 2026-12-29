@@ -4006,6 +4006,72 @@ qboolean G_TankIsMountable(gentity_t *ent, gentity_t *other)
 }
 
 /**
+ * @brief Do_ClassStealing - take the class of a dead teammate (g_classChange)
+ *
+ * @param[in,out] ent
+ * @param[in,out] traceEnt Wounded teammate or a teammate's corpse
+ * @return qtrue if the class was taken
+ */
+static qboolean Do_ClassStealing(gentity_t *ent, gentity_t *traceEnt)
+{
+	gclient_t *client = ent->client;
+	qboolean  *stolen;
+	int       newClass;
+
+	if (!g_classChange.integer || ent->health <= 0 || client->ps.persistant[PERS_HWEAPON_USE]
+	    || (client->ps.eFlags & EF_MOUNTEDTANK))
+	{
+		return qfalse;
+	}
+
+	if (traceEnt->client)
+	{
+		// wounded, not yet in limbo
+		if (traceEnt->health > 0 || (traceEnt->client->ps.pm_flags & PMF_LIMBO)
+		    || traceEnt->client->sess.sessionTeam != client->sess.sessionTeam)
+		{
+			return qfalse;
+		}
+		newClass = traceEnt->client->sess.playerType;
+		stolen   = &traceEnt->client->classStolen;
+	}
+	else
+	{
+		// BODY_TEAM is raised by 4 once an enemy has taken the uniform
+		if (traceEnt->s.eType != ET_CORPSE || (BODY_TEAM(traceEnt) & 3) != (int)client->sess.sessionTeam)
+		{
+			return qfalse;
+		}
+		newClass = BODY_CLASS(traceEnt);
+		stolen   = &traceEnt->classStolen;
+	}
+
+	if (*stolen || newClass == client->sess.playerType)
+	{
+		return qfalse;
+	}
+	*stolen = qtrue;
+
+	// latchPlayerType is left alone, so the next spawn is the class picked in the limbo menu
+	client->sess.playerType = newClass;
+
+	if (newClass != PC_COVERTOPS)
+	{
+		client->ps.powerups[PW_OPS_DISGUISED] = 0;
+		client->disguiseClientNum             = -1;
+	}
+
+	SetWolfSpawnWeapons(client);
+	client->ps.classWeaponTime = level.time;     // start with an empty charge bar
+
+	ClientUserinfoChanged(ent - g_entities);
+
+	CPx(ent - g_entities, va("cp \"You are now a %s\" 1", BG_ClassnameForNumber(newClass)));
+
+	return qtrue;
+}
+
+/**
  * @brief Do_UniformStealing
  * @param[in,out] ent
  * @param[in,out] traceEnt
@@ -4556,6 +4622,10 @@ void Cmd_Activate2_f(gentity_t *ent)
 
 			if (traceEnt->client)
 			{
+				if (Do_ClassStealing(ent, traceEnt))
+				{
+					return;
+				}
 				G_PushPlayer(ent, traceEnt);
 				return;
 			}
@@ -4581,6 +4651,12 @@ void Cmd_Activate2_f(gentity_t *ent)
 	}
 
 	G_ResetTempTraceIgnoreEnts();
+
+	// one class per key press; uniform stealing below needs the key held
+	if (!ent->client->activateHeld && Do_ClassStealing(ent, &g_entities[tr.entityNum]))
+	{
+		return;
+	}
 
 	if (Do_UniformStealing(ent, &g_entities[tr.entityNum]))
 	{

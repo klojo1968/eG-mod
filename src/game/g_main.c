@@ -554,7 +554,10 @@ void G_CheckForCursorHints(gentity_t *ent)
 			        // optionally healing living players
 			        || (g_syringeHealing.integer == 1
 			            && traceEnt->client->ps.pm_type == PM_NORMAL
-			            && traceEnt->health <= (int)(traceEnt->client->ps.stats[STAT_MAX_HEALTH] * 0.25f))))
+			            && traceEnt->health <= (int)(traceEnt->client->ps.stats[STAT_MAX_HEALTH] * 0.25f))
+			        || (g_syringeHealing.integer == 2
+			            && traceEnt->client->ps.pm_type == PM_NORMAL
+			            && traceEnt->health < traceEnt->client->ps.stats[STAT_MAX_HEALTH])))
 			{
 				hintDist = CH_REVIVE_DIST;        // matches weapon_syringe in g_weapon.c
 				hintType = HINT_REVIVE;

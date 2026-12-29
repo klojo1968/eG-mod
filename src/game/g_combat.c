@@ -1739,6 +1739,14 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 
 		targ->client->ps.eFlags |= EF_HEADSHOT;
 
+		// set after all damage reductions, so helmet, range and adrenaline can't save the target
+		if (g_scopedHeadshotKill.integer && !onSameTeam && targ->health > 0
+		    && (mod == MOD_K43_SCOPE || mod == MOD_GARAND_SCOPE || mod == MOD_FG42SCOPE))
+		{
+			// more than 190 damage sends a player straight to limbo
+			take = MAX(take, g_scopedHeadshotKill.integer == 2 ? targ->health + 200 : targ->health);
+		}
+
 		// Record the headshot
 		if (targ->client && attacker && attacker->client
 #ifndef DEBUG_STATS

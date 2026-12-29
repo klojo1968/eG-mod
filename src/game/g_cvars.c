@@ -103,6 +103,7 @@ vmCvar_t g_alliedmaxlives;
 vmCvar_t g_axismaxlives;
 vmCvar_t g_fastres;
 vmCvar_t g_syringeHealing;
+vmCvar_t g_scopedHeadshotKill;
 vmCvar_t g_legacyRevives;
 vmCvar_t g_enforcemaxlives;
 
@@ -127,6 +128,9 @@ vmCvar_t g_poisonLevel;					// g_poisonLevel(0-4, 0 = all, 1 = level 1, 2 = leve
 vmCvar_t g_m97;							// g_m97(0 off, 1 on)
 vmCvar_t g_m97Classes;					// g_m97Classes(1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops; 0 = all)
 vmCvar_t g_m97Level;					// g_m97Level(0-4, 0 = all, 1 = level 1, 2 = level 2, 3 = level 3, 4 = level 4)
+vmCvar_t g_goomba;
+vmCvar_t g_goombaFlags;
+vmCvar_t g_classChange;
 
 vmCvar_t g_weapons;
 vmCvar_t n_preciseLandmineTrigger;
@@ -481,7 +485,8 @@ cvarTable_t gameCvarTable[] =
 	{ &g_alliedmaxlives,                  "g_alliedmaxlives",                  "0",                          CVAR_LATCH | CVAR_SERVERINFO,                    0, qtrue,  qfalse },
 	{ &g_axismaxlives,                    "g_axismaxlives",                    "0",                          CVAR_LATCH | CVAR_SERVERINFO,                    0, qtrue,  qfalse },
 	{ &g_fastres,                         "g_fastres",                         "0",                          CVAR_ARCHIVE,                                    0, qtrue,  qtrue  },     // Fast Medic Resing
-	{ &g_syringeHealing,                  "g_syringeHealing",                  "0",                          CVAR_ARCHIVE,                                    0, qtrue,  qtrue  },	   // Enable syringe healing on alive teammates
+	{ &g_syringeHealing,                  "g_syringeHealing",                  "0",                          CVAR_ARCHIVE,                                    0, qtrue,  qtrue  },	   // syringe on living teammates: 1 = at 25% health or less, 2 = any injured teammate, to full health; 2 also revives at full health
+	{ &g_scopedHeadshotKill,              "g_scopedHeadshotKill",              "0",                          CVAR_ARCHIVE,                                    0, qfalse, qfalse },     // scoped rifle headshot on an enemy: 1 = instant kill (revivable), 2 = straight to limbo
 	{ &g_legacyRevives,                   "g_legacyRevives",                   "1",                          CVAR_ARCHIVE,                                    0, qtrue,  qtrue  },     // Legacy ET revive behavior compatibility
 	{ &g_enforcemaxlives,                 "g_enforcemaxlives",                 "1",                          CVAR_ARCHIVE,                                    0, qtrue,  qfalse },     // Gestapo enforce maxlives stuff by temp banning
 
@@ -502,6 +507,9 @@ cvarTable_t gameCvarTable[] =
 	{ &g_m97,							  "g_m97",							   "1",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // bitflags, 0 = off. 1:M97 on
 	{ &g_m97Classes,                      "g_m97Classes",                      "6",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // classes that get the M97: 1 soldier, 2 medic, 4 engineer, 8 field ops, 16 covert ops; 0 = all classes
 	{ &g_m97Level,                        "g_m97Level",                        "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // Light Weapons level needed for the M97 (0 = everyone, NitMod default 4)
+	{ &g_goomba,                          "g_goomba",                          "0",                          0,                                               0, qfalse, qfalse },     // damage done by landing on a player, 0 = off (NitMod compatible)
+	{ &g_goombaFlags,                     "g_goombaFlags",                     "25",                         0,                                               0, qfalse, qfalse },     // NitMod compatible: 1 enemies only, 2 no damage from hops, 4 no damage from hops on teammates, 8 no fall damage to the stomper, 16 instagib
+	{ &g_classChange,                     "g_classChange",                     "0",                          0,                                               0, qfalse, qfalse },     // 1 = press activate on a dead teammate to take their class (NitMod compatible)
 
 
 	{ &g_weapons,                         "g_weapons",                         "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // NitMod compatible bitflags: 32768 tripmines (same as g_tripmines 1)

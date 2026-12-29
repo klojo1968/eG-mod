@@ -353,7 +353,8 @@ void ReviveEntity(gentity_t *ent, gentity_t *traceEnt)
 
 	headshot = traceEnt->client->ps.eFlags & EF_HEADSHOT;
 
-	if (BG_IsSkillAvailable(ent->client->sess.skill, SK_FIRST_AID, SK_MEDIC_FULL_REVIVE))
+	if (g_syringeHealing.integer == 2
+	    || BG_IsSkillAvailable(ent->client->sess.skill, SK_FIRST_AID, SK_MEDIC_FULL_REVIVE))
 	{
 		healamt = traceEnt->client->ps.stats[STAT_MAX_HEALTH];
 	}
@@ -442,12 +443,13 @@ void ReviveEntity(gentity_t *ent, gentity_t *traceEnt)
 static qboolean G_TrySyringeHeal(gentity_t *healer, gentity_t *target, qboolean *refundAmmo)
 {
 	int maxHealth;
-	int healAmount;
+	int   healAmount;
+	float xp;
 
 	*refundAmmo = qfalse;
 
 	// Keep stock ET behavior unless explicitly enabled.
-	if (g_syringeHealing.integer != 1)
+	if (g_syringeHealing.integer != 1 && g_syringeHealing.integer != 2)
 	{
 		return qfalse;
 	}
@@ -466,13 +468,14 @@ static qboolean G_TrySyringeHeal(gentity_t *healer, gentity_t *target, qboolean 
 	}
 
 	maxHealth = target->client->ps.stats[STAT_MAX_HEALTH];
-	if (target->health > (int)(maxHealth * 0.25f))
+	if (g_syringeHealing.integer == 2 ? target->health >= maxHealth : target->health > (int)(maxHealth * 0.25f))
 	{
 		*refundAmmo = qtrue;
 		return qtrue;
 	}
 
-	if (BG_IsSkillAvailable(healer->client->sess.skill, SK_FIRST_AID, SK_MEDIC_FULL_REVIVE))
+	if (g_syringeHealing.integer == 2
+	    || BG_IsSkillAvailable(healer->client->sess.skill, SK_FIRST_AID, SK_MEDIC_FULL_REVIVE))
 	{
 		healAmount = maxHealth;
 	}
@@ -481,12 +484,15 @@ static qboolean G_TrySyringeHeal(gentity_t *healer, gentity_t *target, qboolean 
 		healAmount = (int)(maxHealth * 0.5f);
 	}
 
+	// in mode 2 XP scales with the health restored, so topping up scratches can't be farmed
+	xp = g_syringeHealing.integer == 2 ? 2.f * (healAmount - target->health) / maxHealth : 2.f;
+
 	target->health                         = healAmount;
 	target->client->ps.stats[STAT_HEALTH]  = healAmount;
 	target->client->pers.lasthealth_client = healer->s.clientNum;
 
 	G_Sound(target, GAMESOUND_MISC_REVIVE);
-	G_AddSkillPoints(healer, SK_FIRST_AID, 2.f, "healing");
+	G_AddSkillPoints(healer, SK_FIRST_AID, xp, "healing");
 
 	return qtrue;
 }

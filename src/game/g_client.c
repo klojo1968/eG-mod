@@ -635,6 +635,7 @@ void CopyToBodyQue(gentity_t *ent)
 	}
 
 	body->s.eType   = ET_CORPSE;
+	body->classStolen = ent->client->classStolen;
 	body->classname = "corpse";
 
 	body->s.powerups    = 0; // clear powerups
@@ -3249,6 +3250,8 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 	{
 		ent->props_frame_state = -1;
 	}
+
+	client->classStolen = qfalse;               // g_classChange: lootable once per spawn or revive
 
 	ent->die        = player_die;
 	ent->waterlevel = 0;

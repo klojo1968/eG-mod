@@ -1158,6 +1158,7 @@ typedef enum
 	MOD_POISON_MINE, // Engineer poison mine gas
 	MOD_POISON_BOMB, // Covert Ops poison bomb gas
 	MOD_M97, // Winchester M97 shotgun (Jaymod)
+	MOD_GOOMBA, // landing on a player's head (g_goomba)
 	MOD_NUM_MODS
 
 } meansOfDeath_t;

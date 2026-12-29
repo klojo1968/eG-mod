@@ -105,6 +105,7 @@ void CG_GetObituaryIcon(meansOfDeath_t mod, weapon_t weapon, qhandle_t *weaponSh
 			*weaponShader = cgs.media.pmImageCrush;
 			break;
 		case MOD_FALLING:
+		case MOD_GOOMBA:
 			*weaponShader = cgs.media.pmImageFall;
 			break;
 		case MOD_SHOVE:
