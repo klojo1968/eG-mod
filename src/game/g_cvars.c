@@ -131,6 +131,7 @@ vmCvar_t g_m97Level;					// g_m97Level(0-4, 0 = all, 1 = level 1, 2 = level 2, 3
 vmCvar_t g_goomba;
 vmCvar_t g_goombaFlags;
 vmCvar_t g_playDead;
+
 vmCvar_t g_classChange;
 
 vmCvar_t g_weapons;
@@ -510,7 +511,9 @@ cvarTable_t gameCvarTable[] =
 	{ &g_m97Level,                        "g_m97Level",                        "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // Light Weapons level needed for the M97 (0 = everyone, NitMod default 4)
 	{ &g_goomba,                          "g_goomba",                          "0",                          0,                                               0, qfalse, qfalse },     // damage done by landing on a player, 0 = off (NitMod compatible)
 	{ &g_goombaFlags,                     "g_goombaFlags",                     "25",                         0,                                               0, qfalse, qfalse },     // NitMod compatible: 1 enemies only, 2 no damage from hops, 4 no damage from hops on teammates, 8 no fall damage to the stomper, 16 instagib
-	{ &g_playDead,                        "g_playDead",                        "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // 1 = enable the /playdead command
+
+  { &g_playDead,                        "g_playDead",                        "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // 1 = enable the /playdead command
+
 	{ &g_classChange,                     "g_classChange",                     "0",                          0,                                               0, qfalse, qfalse },     // 1 = press activate on a dead teammate to take their class (NitMod compatible)
 
 
