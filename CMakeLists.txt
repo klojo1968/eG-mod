@@ -40,7 +40,7 @@ include(cmake/ETLFunctions.cmake)
 #-----------------------------------------------------------------
 
 set(MODNAME "eGmod" CACHE STRING "Default mod name")
-set(MODURL "www.etlegacy.com" CACHE STRING "Default mod URL")
+set(MODURL "www.egclan.de" CACHE STRING "Default mod URL")
 set(MOD_FOLDER "legacy_eg" CACHE STRING "Folder (fs_game) the mod is installed in; client mod translations are enabled there")
 option(ETL_HIDE_DEVELOPMENT_BUILD "Do not mark non-release (untagged) builds as DEVELOPMENT BUILD" ON)
 if(ETL_HIDE_DEVELOPMENT_BUILD)
