@@ -7,7 +7,7 @@ eG mod
 
 ET: eG-mod a project based on the code of [Wolfenstein: Enemy Territory](https://www.splashdamage.com/games/wolfenstein-enemy-territory/) which [was released](https://www.splashdamage.com/news/wolfenstein-enemy-territory-goes-open-source/) in 2010 under the terms of the GPLv3.
 
-There are will be just one aspect to this project:
+There will be just one aspect to this project:
 
 * A new mod, **eGmod**, which aims to add many fun and useful features and improvements, as well as being lightweight and extensible through Lua scripts.
 

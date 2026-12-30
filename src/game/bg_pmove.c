@@ -2139,6 +2139,13 @@ static void PM_CheckDuck(void)
 		return;
 	}
 
+	if (pm->ps->pm_flags & PMF_PLAYDEAD)
+	{
+		pm->maxs[2]        = DEAD_BODYHEIGHT_BBOX;
+		pm->ps->viewheight = pm->ps->deadViewHeight;
+		return;
+	}
+
 	// duck
 	if ((pm->cmd.upmove < 0 && !(pm->ps->eFlags & EF_MOUNTEDTANK) && !(pm->ps->pm_flags & PMF_LADDER))
 	    || CHECKBITWISE(GetWeaponTableData(pm->ps->weapon)->type, WEAPON_TYPE_MORTAR | WEAPON_TYPE_SET))
@@ -4575,7 +4582,7 @@ void PM_UpdateViewAngles(playerState_t *ps, pmoveExt_t *pmext, usercmd_t *cmd, v
 	vec3_t oldViewAngles;
 
 	// Added support for PMF_TIME_LOCKPLAYER
-	if (ps->pm_type == PM_INTERMISSION || (ps->pm_flags & PMF_TIME_LOCKPLAYER))
+	if (ps->pm_type == PM_INTERMISSION || (ps->pm_flags & (PMF_TIME_LOCKPLAYER | PMF_PLAYDEAD)))
 	{
 		// reset all angle changes, so it does not suddenly happens after unlocked
 		ps->delta_angles[0] = ANGLE2SHORT(ps->viewangles[0]) - cmd->angles[0];
@@ -5357,6 +5364,18 @@ void PmoveSingle(pmove_t *pmove)
 		}
 	}
 
+	// playing dead: ignore all input, look like a wounded player to everyone else
+	if (pm->ps->pm_flags & PMF_PLAYDEAD)
+	{
+		pm->cmd.buttons     = 0;
+		pm->cmd.wbuttons    = 0;
+		pm->cmd.doubleTap   = 0;
+		pm->cmd.forwardmove = 0;
+		pm->cmd.rightmove   = 0;
+		pm->cmd.upmove      = 0;
+		pm->ps->eFlags     |= EF_DEAD;
+	}
+
 	// make sure walking button is clear if they are running, to avoid
 	// proxy no-footsteps cheats
 	if (abs(pm->cmd.forwardmove) > 64 || abs(pm->cmd.rightmove) > 64)
@@ -5658,7 +5677,14 @@ void PmoveSingle(pmove_t *pmove)
 	PM_Footsteps();
 
 	// weapons
-	PM_Weapon();
+	if (pm->ps->pm_flags & PMF_PLAYDEAD)
+	{
+		PM_CoolWeapons();
+	}
+	else
+	{
+		PM_Weapon();
+	}
 
 	// entering / leaving water splashes
 	PM_WaterEvents();

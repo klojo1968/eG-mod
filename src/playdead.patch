@@ -1,0 +1,320 @@
+diff --git a/docs/game/ZusammenFassung_de.md b/docs/game/ZusammenFassung_de.md
+index f673a7686..e753dd86b 100644
+--- a/docs/game/ZusammenFassung_de.md
++++ b/docs/game/ZusammenFassung_de.md
+@@ -97,6 +97,7 @@
+ | `g_misc` *(geändert)* | `"0"` | `CVAR_SERVERINFO` | Nun `CVAR_SERVERINFO`, damit cgame Bit `16` (farbige gegnerische Minen) lesen kann. |
+ | `g_goomba` *(neu)* | `"0"` | `0` | Schaden durch Landen auf einem Spieler (`0` = aus, NitMod-kompatibel). |
+ | `g_goombaFlags` *(neu)* | `"25"` | `0` | Bitflags: `1` nur Gegner, `2` kein Schaden durch Hops, `4` kein Hop-Schaden bei Teamkameraden, `8` kein Fallschaden für den Stomper, `16` Instagib. |
++| `g_playDead` *(neu)* | `"0"` | `CVAR_SERVERINFO` | `1` = `/playdead` an (erneut eingeben zum Aufstehen). |
+ | `g_classChange` *(neu)* | `"0"` | `0` | `1` = Activate bei einem toten Teamkameraden drücken, um dessen Klasse zu übernehmen (NitMod-kompatibel). |
+ | `g_scopedHeadshotKill` *(neu)* | `"0"` | `CVAR_ARCHIVE` | Kopfschuss mit Zielfernrohrgewehr am Gegner: `1` = sofortiger Kill (wiederbelebbar), `2` = direkt ins Limbo. |
+ | `g_syringeHealing` *(erweitert)* | `"0"` | `CVAR_ARCHIVE` | Spritze an lebenden Teamkameraden: `1` = bei 25% HP oder weniger, `2` = jeder verletzte Teamkamerad auf 100% HP (belebt auch mit 100% wieder). |
+\ No newline at end of file
+diff --git a/docs/game/wijzigingen.md b/docs/game/wijzigingen.md
+index 81c9ec699..4f73acc8d 100644
+--- a/docs/game/wijzigingen.md
++++ b/docs/game/wijzigingen.md
+@@ -141,6 +141,7 @@
+ | `g_misc` *(gewijzigd)* | `"0"` | `CVAR_SERVERINFO` | Nu `CVAR_SERVERINFO` zodat cgame bit `16` (gekleurde vijandelijke mijnen) kan lezen. |
+ | `g_goomba` *(nieuw)* | `"0"` | `0` | Schade door op een speler te landen (`0` = uit, NitMod-compatibel). |
+ | `g_goombaFlags` *(nieuw)* | `"25"` | `0` | Bitflags: `1` alleen vijanden, `2` geen schade door hops, `4` geen hop-schade op teamgenoten, `8` geen valschade voor de stomper, `16` instagib. |
++| `g_playDead` *(nieuw)* | `"0"` | `CVAR_SERVERINFO` | `1` = `/playdead` aan (nogmaals typen om op te staan). |
+ | `g_classChange` *(nieuw)* | `"0"` | `0` | `1` = druk op activate bij een dode teamgenoot om zijn klasse over te nemen (NitMod-compatibel). |
+ | `g_scopedHeadshotKill` *(nieuw)* | `"0"` | `CVAR_ARCHIVE` | Scoped rifle headshot op vijand: `1` = directe kill (revivebaar), `2` = direct naar limbo. |
+ | `g_syringeHealing` *(uitgebreid)* | `"0"` | `CVAR_ARCHIVE` | Spuit op levende teamgenoten: `1` = bij 25% HP of minder, `2` = elke gewonde teamgenoot naar 100% HP (revivet ook op 100%). |
+diff --git a/src/cgame/cg_weapons.c b/src/cgame/cg_weapons.c
+index b157a16f5..4335fda4e 100644
+--- a/src/cgame/cg_weapons.c
++++ b/src/cgame/cg_weapons.c
+@@ -2768,7 +2768,7 @@ void CG_AddViewWeapon(playerState_t *ps)
+ 		return;
+ 	}
+ 
+-	if (ps->pm_type == PM_INTERMISSION)
++	if (ps->pm_type == PM_INTERMISSION || (ps->pm_flags & PMF_PLAYDEAD))
+ 	{
+ 		return;
+ 	}
+diff --git a/src/game/bg_misc.c b/src/game/bg_misc.c
+index 99f9000a1..5fd35767b 100644
+--- a/src/game/bg_misc.c
++++ b/src/game/bg_misc.c
+@@ -3895,7 +3895,7 @@ void BG_PlayerStateToEntityState(playerState_t *ps, entityState_t *s, int time,
+ 
+ 	s->eFlags = ps->eFlags;
+ 
+-	if (ps->stats[STAT_HEALTH] <= 0)
++	if (ps->stats[STAT_HEALTH] <= 0 || (ps->pm_flags & PMF_PLAYDEAD))
+ 	{
+ 		s->eFlags |= EF_DEAD;
+ 	}
+diff --git a/src/game/bg_pmove.c b/src/game/bg_pmove.c
+index 39669a5be..04e62c24f 100644
+--- a/src/game/bg_pmove.c
++++ b/src/game/bg_pmove.c
+@@ -2139,6 +2139,13 @@ static void PM_CheckDuck(void)
+ 		return;
+ 	}
+ 
++	if (pm->ps->pm_flags & PMF_PLAYDEAD)
++	{
++		pm->maxs[2]        = DEAD_BODYHEIGHT_BBOX;
++		pm->ps->viewheight = pm->ps->deadViewHeight;
++		return;
++	}
++
+ 	// duck
+ 	if ((pm->cmd.upmove < 0 && !(pm->ps->eFlags & EF_MOUNTEDTANK) && !(pm->ps->pm_flags & PMF_LADDER))
+ 	    || CHECKBITWISE(GetWeaponTableData(pm->ps->weapon)->type, WEAPON_TYPE_MORTAR | WEAPON_TYPE_SET))
+@@ -4575,7 +4582,7 @@ void PM_UpdateViewAngles(playerState_t *ps, pmoveExt_t *pmext, usercmd_t *cmd, v
+ 	vec3_t oldViewAngles;
+ 
+ 	// Added support for PMF_TIME_LOCKPLAYER
+-	if (ps->pm_type == PM_INTERMISSION || (ps->pm_flags & PMF_TIME_LOCKPLAYER))
++	if (ps->pm_type == PM_INTERMISSION || (ps->pm_flags & (PMF_TIME_LOCKPLAYER | PMF_PLAYDEAD)))
+ 	{
+ 		// reset all angle changes, so it does not suddenly happens after unlocked
+ 		ps->delta_angles[0] = ANGLE2SHORT(ps->viewangles[0]) - cmd->angles[0];
+@@ -5357,6 +5364,18 @@ void PmoveSingle(pmove_t *pmove)
+ 		}
+ 	}
+ 
++	// playing dead: ignore all input, look like a wounded player to everyone else
++	if (pm->ps->pm_flags & PMF_PLAYDEAD)
++	{
++		pm->cmd.buttons     = 0;
++		pm->cmd.wbuttons    = 0;
++		pm->cmd.doubleTap   = 0;
++		pm->cmd.forwardmove = 0;
++		pm->cmd.rightmove   = 0;
++		pm->cmd.upmove      = 0;
++		pm->ps->eFlags     |= EF_DEAD;
++	}
++
+ 	// make sure walking button is clear if they are running, to avoid
+ 	// proxy no-footsteps cheats
+ 	if (abs(pm->cmd.forwardmove) > 64 || abs(pm->cmd.rightmove) > 64)
+@@ -5658,7 +5677,14 @@ void PmoveSingle(pmove_t *pmove)
+ 	PM_Footsteps();
+ 
+ 	// weapons
+-	PM_Weapon();
++	if (pm->ps->pm_flags & PMF_PLAYDEAD)
++	{
++		PM_CoolWeapons();
++	}
++	else
++	{
++		PM_Weapon();
++	}
+ 
+ 	// entering / leaving water splashes
+ 	PM_WaterEvents();
+diff --git a/src/game/bg_public.h b/src/game/bg_public.h
+index f51d52218..cd0ac499e 100644
+--- a/src/game/bg_public.h
++++ b/src/game/bg_public.h
+@@ -541,6 +541,7 @@ typedef enum
+ #define PMF_FLAILING        2048
+ #define PMF_FOLLOW          4096       ///< spectate following another player
+ //#define PMF_TIME_LOAD       8192       ///< unused (hold for this time after a load game, and prevent large thinks)
++#define PMF_PLAYDEAD        8192       ///< alive, but lying on the ground pretending to be dead (g_playDead)
+ #define PMF_LIMBO           16384      ///< limbo state, pm_time is time until reinforce
+ #define PMF_TIME_LOCKPLAYER 32768      ///< Lock all movement and view changes
+ 
+diff --git a/src/game/g_active.c b/src/game/g_active.c
+index a4863de11..446fc6f0e 100644
+--- a/src/game/g_active.c
++++ b/src/game/g_active.c
+@@ -628,7 +628,21 @@ void SpectatorThink(gentity_t *ent, usercmd_t *ucmd)
+ 			client->ps.pm_type = PM_NOCLIP;
+ 		}
+ 
+-		// set up for pmove
++		// playing dead: no activating things, and get up if we end up in water or it gets disabled
++	if (client->ps.pm_flags & PMF_PLAYDEAD)
++	{
++		if (!g_playDead.integer || ent->waterlevel > 1)
++		{
++			G_PlayDeadStop(ent);
++		}
++		else
++		{
++			ucmd->buttons  = 0;
++			ucmd->wbuttons = 0;
++		}
++	}
++
++	// set up for pmove
+ 		Com_Memset(&pm, 0, sizeof(pm));
+ 		pm.ps            = &client->ps;
+ 		pm.pmext         = &client->pmext;
+diff --git a/src/game/g_cmds.c b/src/game/g_cmds.c
+index 2b9b6840b..e31a9abf4 100644
+--- a/src/game/g_cmds.c
++++ b/src/game/g_cmds.c
+@@ -1239,6 +1239,92 @@ void Cmd_Nostamina_f(gentity_t *ent, unsigned int dwCommand, int value)
+ 	trap_SendServerCommand(ent - g_entities, va("print \"%s\"", msg));
+ }
+ 
++#define PLAYDEAD_GETUP_TIME 2100 ///< same lock as getting up after a revive
++
++/**
++ * @brief Get a living player who is playing dead back on their feet
++ * @param[in,out] ent
++ */
++void G_PlayDeadStop(gentity_t *ent)
++{
++	playerState_t *ps = &ent->client->ps;
++
++	if (!(ps->pm_flags & PMF_PLAYDEAD))
++	{
++		return;
++	}
++
++	// EF_DEAD has to be gone first, it blocks all non-death animation events
++	ps->eFlags   &= ~EF_DEAD;
++	ps->pm_flags &= ~(PMF_PLAYDEAD | PMF_ALL_TIMES);
++	ps->pm_flags |= PMF_DUCKED | PMF_TIME_LOCKPLAYER; // pmove stands us up if there is room
++
++	BG_AnimScriptEvent(ps, ent->client->pers.character->animModelInfo, ANIM_ET_REVIVE, qfalse);
++
++	ps->pm_time    = PLAYDEAD_GETUP_TIME;
++	ps->weaponTime = PLAYDEAD_GETUP_TIME;
++}
++
++/**
++ * @brief Cmd_PlayDead_f - toggle playing dead
++ * @param[in,out] ent
++ * @param dwCommand - unused
++ * @param value    - unused
++ */
++void Cmd_PlayDead_f(gentity_t *ent, unsigned int dwCommand, int value)
++{
++	playerState_t *ps = &ent->client->ps;
++	int           weaponType;
++
++	if (ent->client->sess.sessionTeam == TEAM_SPECTATOR || (ps->pm_flags & PMF_LIMBO) || ent->health <= 0)
++	{
++		return;
++	}
++
++	// no toggling while paused, frozen, or still getting up
++	if (level.match_pause != PAUSE_NONE || ent->client->freezed || (ps->pm_flags & PMF_TIME_LOCKPLAYER))
++	{
++		return;
++	}
++
++	if (ps->pm_flags & PMF_PLAYDEAD)
++	{
++		G_PlayDeadStop(ent);
++		return;
++	}
++
++	if (!g_playDead.integer)
++	{
++		CP("cp \"Playing dead is disabled on this server.\n\"");
++		return;
++	}
++
++	weaponType = GetWeaponTableData(ps->weapon)->type;
++
++	if (ps->groundEntityNum == ENTITYNUM_NONE || ent->waterlevel > 1 || (ps->pm_flags & PMF_LADDER)
++	    || (ps->eFlags & (EF_PRONE | EF_MOUNTEDTANK)) || ps->persistant[PERS_HWEAPON_USE]
++	    || (weaponType & (WEAPON_TYPE_SET | WEAPON_TYPE_SCOPED)) || ps->grenadeTimeLeft)
++	{
++		CP("cp \"You can't play dead right now.\n\"");
++		return;
++	}
++
++	ps->pm_flags &= ~PMF_ALL_TIMES;
++	ps->pm_flags |= PMF_PLAYDEAD;
++	ps->eFlags   &= ~(EF_ZOOMING | EF_TALK);
++
++	BG_UpdateConditionValue(ent->s.number, ANIM_COND_ENEMY_WEAPON, 0, qtrue);
++	BG_UpdateConditionValue(ent->s.number, ANIM_COND_ENEMY_POSITION, POSITION_INFRONT, qtrue);
++
++	// holding pm_time keeps the death animation until pmove switches to the wounded one
++	ps->pm_time = BG_AnimScriptEvent(ps, ent->client->pers.character->animModelInfo, ANIM_ET_DEATH, qfalse);
++	if (ps->pm_time < 0)
++	{
++		ps->pm_time = 0;
++	}
++	ps->eFlags |= EF_DEAD;
++}
++
+ /**
+  * @brief Cmd_Kill_f
+  * @param[in,out] ent
+diff --git a/src/game/g_cmds_ext.c b/src/game/g_cmds_ext.c
+index fe15bbc87..3b7d30f95 100644
+--- a/src/game/g_cmds_ext.c
++++ b/src/game/g_cmds_ext.c
+@@ -130,6 +130,7 @@ static const cmd_reference_t aCommandInfo[] =
+ 	{ "mvdel",          CMD_USAGE_NO_INTERMISSION,   qtrue,       qfalse, G_smvDel_cmd,                        " [player_ID]:^7 Removes current selected or specific player from multi-screen view"         },
+ #endif
+ 	{ "noclip",         CMD_USAGE_NO_INTERMISSION,   qtrue,       qfalse, Cmd_Noclip_f,                        ":^7 No clip"                                                                                },
++	{ "playdead",       CMD_USAGE_NO_INTERMISSION,   qtrue,       qfalse, Cmd_PlayDead_f,                      ":^7 Toggles playing dead (g_playDead)"                                                       },
+ 	{ "nofatigue",      CMD_USAGE_NO_INTERMISSION,   qtrue,       qfalse, Cmd_Nofatigue_f,                     ":^7 Infinite endurance"                                                                     },
+ 	{ "nostamina",      CMD_USAGE_NO_INTERMISSION,   qtrue,       qfalse, Cmd_Nostamina_f,                     ":^7 Infinite stamina / charge power"                                                        },
+ 	{ "notarget",       CMD_USAGE_NO_INTERMISSION,   qtrue,       qfalse, Cmd_Notarget_f,                      ":^7 ???"                                                                                    },
+diff --git a/src/game/g_combat.c b/src/game/g_combat.c
+index 6fce42b39..c4289e5a0 100644
+--- a/src/game/g_combat.c
++++ b/src/game/g_combat.c
+@@ -601,7 +601,8 @@ void player_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
+ 	// death stats handled out-of-band of G_Damage for external calls
+ 	G_addStats(self, attacker, damage, meansOfDeath);
+ 
+-	self->client->ps.pm_type = PM_DEAD;
++	self->client->ps.pm_type   = PM_DEAD;
++	self->client->ps.pm_flags &= ~PMF_PLAYDEAD; // no longer pretending
+ 
+ 	G_AddEvent(self, EV_STOPSTREAMINGSOUND, 0);
+ 
+diff --git a/src/game/g_cvars.c b/src/game/g_cvars.c
+index 990c632cc..f149ab193 100644
+--- a/src/game/g_cvars.c
++++ b/src/game/g_cvars.c
+@@ -130,6 +130,7 @@ vmCvar_t g_m97Classes;					// g_m97Classes(1 soldier, 2 medic, 4 engineer, 8 fie
+ vmCvar_t g_m97Level;					// g_m97Level(0-4, 0 = all, 1 = level 1, 2 = level 2, 3 = level 3, 4 = level 4)
+ vmCvar_t g_goomba;
+ vmCvar_t g_goombaFlags;
++vmCvar_t g_playDead;
+ vmCvar_t g_classChange;
+ 
+ vmCvar_t g_weapons;
+@@ -509,6 +510,7 @@ cvarTable_t gameCvarTable[] =
+ 	{ &g_m97Level,                        "g_m97Level",                        "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // Light Weapons level needed for the M97 (0 = everyone, NitMod default 4)
+ 	{ &g_goomba,                          "g_goomba",                          "0",                          0,                                               0, qfalse, qfalse },     // damage done by landing on a player, 0 = off (NitMod compatible)
+ 	{ &g_goombaFlags,                     "g_goombaFlags",                     "25",                         0,                                               0, qfalse, qfalse },     // NitMod compatible: 1 enemies only, 2 no damage from hops, 4 no damage from hops on teammates, 8 no fall damage to the stomper, 16 instagib
++	{ &g_playDead,                        "g_playDead",                        "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // 1 = enable the /playdead command
+ 	{ &g_classChange,                     "g_classChange",                     "0",                          0,                                               0, qfalse, qfalse },     // 1 = press activate on a dead teammate to take their class (NitMod compatible)
+ 
+ 
+diff --git a/src/game/g_cvars.h b/src/game/g_cvars.h
+index 1d71d51f3..102cb84fd 100644
+--- a/src/game/g_cvars.h
++++ b/src/game/g_cvars.h
+@@ -117,6 +117,7 @@ extern vmCvar_t g_m97Classes;
+ extern vmCvar_t g_m97Level;
+ extern vmCvar_t g_goomba;
+ extern vmCvar_t g_goombaFlags;
++extern vmCvar_t g_playDead;
+ extern vmCvar_t g_classChange;
+ 
+ extern vmCvar_t g_weapons;
+diff --git a/src/game/g_local.h b/src/game/g_local.h
+index 28cab997a..14e5396f9 100644
+--- a/src/game/g_local.h
++++ b/src/game/g_local.h
+@@ -1529,6 +1529,8 @@ void Cmd_Notarget_f(gentity_t *ent, unsigned int dwCommand, int value);
+ void Cmd_Noclip_f(gentity_t *ent, unsigned int dwCommand, int value);
+ void Cmd_Nostamina_f(gentity_t *ent, unsigned int dwCommand, int value);
+ void Cmd_Kill_f(gentity_t *ent, unsigned int dwCommand, int value);
++void Cmd_PlayDead_f(gentity_t *ent, unsigned int dwCommand, int value);
++void G_PlayDeadStop(gentity_t *ent);
+ void Cmd_DropObjective_f(gentity_t *ent, unsigned int dwCommand, int value);
+ void Cmd_FollowNext_f(gentity_t *ent, unsigned int dwCommand, int value);
+ void Cmd_FollowPrevious_f(gentity_t *ent, unsigned int dwCommand, int value);
