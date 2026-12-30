@@ -628,7 +628,21 @@ void SpectatorThink(gentity_t *ent, usercmd_t *ucmd)
 			client->ps.pm_type = PM_NOCLIP;
 		}
 
-		// set up for pmove
+		// playing dead: no activating things, and get up if we end up in water or it gets disabled
+	if (client->ps.pm_flags & PMF_PLAYDEAD)
+	{
+		if (!g_playDead.integer || ent->waterlevel > 1)
+		{
+			G_PlayDeadStop(ent);
+		}
+		else
+		{
+			ucmd->buttons  = 0;
+			ucmd->wbuttons = 0;
+		}
+	}
+
+	// set up for pmove
 		Com_Memset(&pm, 0, sizeof(pm));
 		pm.ps            = &client->ps;
 		pm.pmext         = &client->pmext;

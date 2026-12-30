@@ -1239,6 +1239,92 @@ void Cmd_Nostamina_f(gentity_t *ent, unsigned int dwCommand, int value)
 	trap_SendServerCommand(ent - g_entities, va("print \"%s\"", msg));
 }
 
+#define PLAYDEAD_GETUP_TIME 2100 ///< same lock as getting up after a revive
+
+/**
+ * @brief Get a living player who is playing dead back on their feet
+ * @param[in,out] ent
+ */
+void G_PlayDeadStop(gentity_t *ent)
+{
+	playerState_t *ps = &ent->client->ps;
+
+	if (!(ps->pm_flags & PMF_PLAYDEAD))
+	{
+		return;
+	}
+
+	// EF_DEAD has to be gone first, it blocks all non-death animation events
+	ps->eFlags   &= ~EF_DEAD;
+	ps->pm_flags &= ~(PMF_PLAYDEAD | PMF_ALL_TIMES);
+	ps->pm_flags |= PMF_DUCKED | PMF_TIME_LOCKPLAYER; // pmove stands us up if there is room
+
+	BG_AnimScriptEvent(ps, ent->client->pers.character->animModelInfo, ANIM_ET_REVIVE, qfalse);
+
+	ps->pm_time    = PLAYDEAD_GETUP_TIME;
+	ps->weaponTime = PLAYDEAD_GETUP_TIME;
+}
+
+/**
+ * @brief Cmd_PlayDead_f - toggle playing dead
+ * @param[in,out] ent
+ * @param dwCommand - unused
+ * @param value    - unused
+ */
+void Cmd_PlayDead_f(gentity_t *ent, unsigned int dwCommand, int value)
+{
+	playerState_t *ps = &ent->client->ps;
+	int           weaponType;
+
+	if (ent->client->sess.sessionTeam == TEAM_SPECTATOR || (ps->pm_flags & PMF_LIMBO) || ent->health <= 0)
+	{
+		return;
+	}
+
+	// no toggling while paused, frozen, or still getting up
+	if (level.match_pause != PAUSE_NONE || ent->client->freezed || (ps->pm_flags & PMF_TIME_LOCKPLAYER))
+	{
+		return;
+	}
+
+	if (ps->pm_flags & PMF_PLAYDEAD)
+	{
+		G_PlayDeadStop(ent);
+		return;
+	}
+
+	if (!g_playDead.integer)
+	{
+		CP("cp \"Playing dead is disabled on this server.\n\"");
+		return;
+	}
+
+	weaponType = GetWeaponTableData(ps->weapon)->type;
+
+	if (ps->groundEntityNum == ENTITYNUM_NONE || ent->waterlevel > 1 || (ps->pm_flags & PMF_LADDER)
+	    || (ps->eFlags & (EF_PRONE | EF_MOUNTEDTANK)) || ps->persistant[PERS_HWEAPON_USE]
+	    || (weaponType & (WEAPON_TYPE_SET | WEAPON_TYPE_SCOPED)) || ps->grenadeTimeLeft)
+	{
+		CP("cp \"You can't play dead right now.\n\"");
+		return;
+	}
+
+	ps->pm_flags &= ~PMF_ALL_TIMES;
+	ps->pm_flags |= PMF_PLAYDEAD;
+	ps->eFlags   &= ~(EF_ZOOMING | EF_TALK);
+
+	BG_UpdateConditionValue(ent->s.number, ANIM_COND_ENEMY_WEAPON, 0, qtrue);
+	BG_UpdateConditionValue(ent->s.number, ANIM_COND_ENEMY_POSITION, POSITION_INFRONT, qtrue);
+
+	// holding pm_time keeps the death animation until pmove switches to the wounded one
+	ps->pm_time = BG_AnimScriptEvent(ps, ent->client->pers.character->animModelInfo, ANIM_ET_DEATH, qfalse);
+	if (ps->pm_time < 0)
+	{
+		ps->pm_time = 0;
+	}
+	ps->eFlags |= EF_DEAD;
+}
+
 /**
  * @brief Cmd_Kill_f
  * @param[in,out] ent

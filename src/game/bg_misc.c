@@ -3895,7 +3895,7 @@ void BG_PlayerStateToEntityState(playerState_t *ps, entityState_t *s, int time, 
 
 	s->eFlags = ps->eFlags;
 
-	if (ps->stats[STAT_HEALTH] <= 0)
+	if (ps->stats[STAT_HEALTH] <= 0 || (ps->pm_flags & PMF_PLAYDEAD))
 	{
 		s->eFlags |= EF_DEAD;
 	}

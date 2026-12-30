@@ -541,6 +541,7 @@ typedef enum
 #define PMF_FLAILING        2048
 #define PMF_FOLLOW          4096       ///< spectate following another player
 //#define PMF_TIME_LOAD       8192       ///< unused (hold for this time after a load game, and prevent large thinks)
+#define PMF_PLAYDEAD        8192       ///< alive, but lying on the ground pretending to be dead (g_playDead)
 #define PMF_LIMBO           16384      ///< limbo state, pm_time is time until reinforce
 #define PMF_TIME_LOCKPLAYER 32768      ///< Lock all movement and view changes
 

@@ -601,7 +601,8 @@ void player_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int 
 	// death stats handled out-of-band of G_Damage for external calls
 	G_addStats(self, attacker, damage, meansOfDeath);
 
-	self->client->ps.pm_type = PM_DEAD;
+	self->client->ps.pm_type   = PM_DEAD;
+	self->client->ps.pm_flags &= ~PMF_PLAYDEAD; // no longer pretending
 
 	G_AddEvent(self, EV_STOPSTREAMINGSOUND, 0);
 

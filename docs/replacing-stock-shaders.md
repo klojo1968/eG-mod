@@ -8,7 +8,7 @@ extend or override individual shaders inside the same shader file - only whole
 shader files can be replaced.
 
 ## `.pk3` resolution order
-1. `fs_game` (e.g. `legacy`) takes precedence over `etmain` (stock)
+1. `fs_game` (e.g. `legacy_eg`) takes precedence over `etmain` (stock)
 2. within the same directory reversed alphabetical sorting takes precedence
    e.g.: `legacy/z.pk3` would overrule `legacy/a.pk3`
 

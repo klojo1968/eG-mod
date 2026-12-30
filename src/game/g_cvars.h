@@ -117,6 +117,7 @@ extern vmCvar_t g_m97Classes;
 extern vmCvar_t g_m97Level;
 extern vmCvar_t g_goomba;
 extern vmCvar_t g_goombaFlags;
+extern vmCvar_t g_playDead;
 extern vmCvar_t g_classChange;
 
 extern vmCvar_t g_weapons;
