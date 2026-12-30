@@ -41,6 +41,9 @@
  * @var weapBanksMultiPlayer
  * @brief The new loadout for WolfXP
  */
+ 
+// **grinch** changed weapon BANKS 1,3,5,6,7)  
+ 
 weapon_t weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP] =
 {
 	{ 0,                   0,                    0,					0,               0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       }, // empty bank '0'
@@ -54,6 +57,8 @@ weapon_t weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP] =
 	{ WP_BINOCULARS,       0,                    0,					0,               0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
 	{ 0,                   0,                    0,					0,               0,              0,                0,                      0,                       0,       0,      0,              0,                  0,         0,          0,          0,        0,     0       },
 };
+
+// **grinch** end change
 
 static char *weapAnimNumberStr[] =
 {
@@ -255,10 +260,12 @@ void CG_MachineGunEjectBrass(centity_t *cent)
 	}
 	else
 	{
+// **grinch** SHotgun has its own brassModel		
 		if (cent->currentState.weapon == WP_M97)
 		{
 			re->hModel = cgs.media.shotgunBrassModel;
 		}
+// **grinch** end change
 		 else if (GetWeaponTableData(cent->currentState.weapon)->type & (WEAPON_TYPE_MG | WEAPON_TYPE_RIFLE))
 		{
 			re->hModel = cgs.media.machinegunBrassModel;
@@ -361,10 +368,12 @@ void CG_MachineGunEjectBrass(centity_t *cent)
 	{
 		le->leBounceSoundType = LEBS_NONE;
 	}
+// **grinch** we need some diff sound for SHOTGUN brass
 	else if (cent->currentState.weapon == WP_M97)
 		 {
 		le->leBounceSoundType = LEBS_SG_BRASS;
 		}
+// **grinch** end change	
 	else
 	{
 		le->leBounceSoundType = LEBS_BRASS;
@@ -470,8 +479,10 @@ void CG_PyroSmokeTrail(centity_t *ent)
 	entityState_t *es;
 	int           t;
 	float         rnd;
-
+	
+// **grinch** we need al landmines in IS_LANDMINE_WEAPON
 	if (IS_LANDMINE_WEAPON(ent->currentState.weapon))
+// **grinch** end change
 	{
 		if (ent->currentState.effect1Time != 2)
 		{
@@ -534,7 +545,9 @@ void CG_PyroSmokeTrail(centity_t *ent)
 		VectorAdd(lastPos, dir, origin); // store in origin
 
 		CG_GetWindVector(dir);
+// **grinch** we need al landmines in IS_LANDMINE_WEAPON
 		if (IS_LANDMINE_WEAPON(ent->currentState.weapon))
+// **grinch** end
 		{
 			VectorScale(dir, 45, dir);
 		}
@@ -697,8 +710,9 @@ void CG_GrenadeTrail(centity_t *ent)
 	{
 		vec3_t colorStart = { 1.0f, 0.0f, 0.0f };
 		vec3_t colorEnd   = { 1.0f, 0.0f, 0.0f };
-
+// **grinch** WP_POISON_BOMB added
 		if (ent->currentState.weapon == WP_SMOKE_BOMB || ent->currentState.weapon == WP_POISON_BOMB)
+// **grinch** end
 		{
 			VectorSet(colorStart, 0.0f, 0.0f, 1.0f);
 			VectorSet(colorEnd, 0.0f, 0.0f, 1.0f);
@@ -1105,8 +1119,10 @@ static int CG_DefaultAnimFrameForWeapon(int weapon)
 		break;
 	case WP_SATCHEL:
 	case WP_LANDMINE:
+// **grinch** WP_POISON_MINE and WP_TRIPMINE
 	case WP_POISON_MINE:
 	case WP_TRIPMINE:
+// **grinch** end
 		frame = 8;
 		break;
 	case WP_SATCHEL_DET:
@@ -1532,7 +1548,9 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 			}
 			break;
 		case WP_SMOKE_BOMB:
+// **grinch** added WP_POISON_BOMB		
 		case WP_POISON_BOMB:
+// **grinch** end
 			if (
 				// hide gun on max pullback
 				(cg.predictedPlayerState.weaponstate == WEAPON_FIRING && cg.predictedPlayerEntity.pe.weap.frame > 2)
@@ -1555,8 +1573,10 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 			}
 			break;
 		case WP_LANDMINE:
+// **grinch** added WP_POISON_BOMB and WP_TRIPMINE
 		case WP_POISON_MINE:
 		case WP_TRIPMINE:
+// **grinch** end
 			// dont show drop after attack
 			if ((cg.predictedPlayerState.weaponstate == WEAPON_DROPPING && cent->firedTime > 0))
 			{
@@ -1580,6 +1600,7 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 				return;
 			}
 			break;
+// **grinch** added WP_POISON_SYRINGE:
 		case WP_POISON_SYRINGE: // same as the medic syringe
 			if (
 				(cg_weapAnims.integer & WEAPANIM_FIRING)
@@ -1589,6 +1610,7 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 				return;
 			}
 			break;
+// **grinch** end
 		case WP_MEDKIT:
 		case WP_AMMO:
 			if (
@@ -1658,15 +1680,19 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 			}
 			break;
 		case WP_LANDMINE:
+// **grinch** added WP_POISON_MINE, WP_TRIPMINE
 		case WP_POISON_MINE:
 		case WP_TRIPMINE:
+// **grinch** end
 			if ((cg.time > (cent->firedTime + 80)) && (cg.time < (cent->firedTime + 700)))
 			{
 				return;
 			}
 			break;
 		case WP_SMOKE_BOMB:
+// **grinch** added WP_POISON_BOMB
 		case WP_POISON_BOMB:
+// **grinch** end
 			if ((cg.time > (cent->firedTime + 100)) && (cg.time < (cent->firedTime + 1900)))
 			{
 				return;
@@ -1816,8 +1842,10 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 		{
 		// fixup 3P landmine model (rotate, translate, rescale)
 		case WP_LANDMINE:
+// **grinch** added WP_POISON_MINE, WP_TRIPMINE
 		case WP_TRIPMINE:
 		case WP_POISON_MINE:	
+// **grinch** end
 		{
 			// rotate
 			AxisToAngles(gun.axis, angles);
@@ -3014,7 +3042,7 @@ void CG_AddViewWeapon(playerState_t *ps)
 			hand->axis[0][2]       *= .8f;
 			hand->nonNormalizedAxes = qtrue;
 		}
-
+// **grinch** added because we need to scale teh shotgun model
 		// Jaymod - per weapon scale of the first person model
 		if (weapon->scaleFirstPerson)
 		{
@@ -3023,6 +3051,7 @@ void CG_AddViewWeapon(playerState_t *ps)
 			hand->axis[0][2] *= weapon->scaleFirstPerson;
 			hand->nonNormalizedAxes = qtrue;
 		}
+// **grinch** end
 
 		// apply ETL dynamic gun fov
 		if (cg_gunFovOffset.integer == 0)
@@ -4415,7 +4444,8 @@ void CG_WeaponBank_f(void)
 		{
 			cycle -= 1;
 		}
-		//  need to be checked if this is true
+// **grinch** not needed?
+//  need to be checked if this is true
 //		else
 //		{
 //			if (cycle + 1 >= MAX_WEAPS_IN_BANK_MP)
@@ -4426,6 +4456,7 @@ void CG_WeaponBank_f(void)
 //			{
 //				cycle += 1;
 //			}
+// **grinch** end
 	}
 
 	for (i = 0; i < MAX_WEAPS_IN_BANK_MP; i++)
@@ -4501,7 +4532,9 @@ void CG_OutOfAmmoChange(qboolean allowForceSwitch)
 
 	if (allowForceSwitch)
 	{
+// **grinch** added IS_LANDMINE_WEAPON (all landmines), WP_TRIPMINE		
 		if ((IS_LANDMINE_WEAPON(cg.weaponSelect) || cg.weaponSelect == WP_TRIPMINE || cg.weaponSelect == WP_DYNAMITE) && CG_WeaponSelectable(WP_PLIERS, qfalse))
+// **grinch** end
 		{
 			CG_FinishWeaponChange(cg.predictedPlayerState.weapon, WP_PLIERS);
 			return;
@@ -4518,8 +4551,9 @@ void CG_OutOfAmmoChange(qboolean allowForceSwitch)
 			CG_FinishWeaponChange(cg.predictedPlayerState.weapon, GetWeaponTableData(cg.weaponSelect)->weapAlts);
 			return;
 		}
-
+// **grinch** added WP_POISON_BOMB
 		if ((GetWeaponTableData(cg.weaponSelect)->type & WEAPON_TYPE_PANZER) || cg.weaponSelect == WP_SMOKE_BOMB || cg.weaponSelect == WP_POISON_BOMB || cg.weaponSelect == WP_MEDIC_ADRENALINE)
+// **grinch** 
 		{
 			for (i = 0; i < MAX_WEAP_BANK_SWITCH_ORDER; i++)
 			{

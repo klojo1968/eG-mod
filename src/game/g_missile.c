@@ -1614,9 +1614,10 @@ void LandMineTrigger(gentity_t *self)
 		self->think = G_PoisonMineGasThink;
 		return;
 		}
-	
-		self->nextthink = level.time + FRAMETIME;
+	else {
+	self->nextthink = level.time + FRAMETIME;
 	self->think = LandminePostThink;
+	}
 }
 
 /**

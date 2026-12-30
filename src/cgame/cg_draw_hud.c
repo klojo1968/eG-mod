@@ -801,8 +801,9 @@ void CG_PlayerAmmoValue(int *ammo, int *clips, int *akimboammo, int *maxammo, ve
 	else
 	{
 		float maxAmmo = 0;
-
+// **grinch** IS_LANDMINE_WEPAON holds all landmines (normal, poison,etc..)
 		if (IS_LANDMINE_WEAPON(weap))
+// **grinch** end change
 		{
 			if (!cgs.gameManager)
 			{
@@ -822,6 +823,7 @@ void CG_PlayerAmmoValue(int *ammo, int *clips, int *akimboammo, int *maxammo, ve
 				}
 			}
 		}
+// **grinch** Added WP_TRIPMINE
 		else if (weap == WP_TRIPMINE)
 		{
 			if (!cgs.gameManager)
@@ -841,7 +843,7 @@ void CG_PlayerAmmoValue(int *ammo, int *clips, int *akimboammo, int *maxammo, ve
 				}
 			}
 		}
-		
+// **grinch** end change		
 		else
 		{
 			// some weapons don't draw ammo clip count text

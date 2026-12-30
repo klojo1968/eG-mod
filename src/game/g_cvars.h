@@ -88,6 +88,7 @@ extern vmCvar_t g_alliedmaxlives;
 extern vmCvar_t g_axismaxlives;
 extern vmCvar_t g_fastres;                  ///< Fast medic res'ing
 extern vmCvar_t g_syringeHealing;           ///< Allow syringe healing for low-health teammates
+extern vmCvar_t g_scopedHeadshotKill;
 extern vmCvar_t g_legacyRevives;            ///< Enable ET:Legacy revive compatibility mode
 extern vmCvar_t g_enforcemaxlives;          ///< Temp ban with maxlives between rounds
 
@@ -114,6 +115,9 @@ extern vmCvar_t g_poisonLevel;
 extern vmCvar_t g_m97;
 extern vmCvar_t g_m97Classes;
 extern vmCvar_t g_m97Level;
+extern vmCvar_t g_goomba;
+extern vmCvar_t g_goombaFlags;
+extern vmCvar_t g_classChange;
 
 extern vmCvar_t g_weapons;
 extern vmCvar_t g_damageweapons;

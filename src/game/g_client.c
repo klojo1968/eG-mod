@@ -635,6 +635,7 @@ void CopyToBodyQue(gentity_t *ent)
 	}
 
 	body->s.eType   = ET_CORPSE;
+	body->classStolen = ent->client->classStolen;
 	body->classname = "corpse";
 
 	body->s.powerups    = 0; // clear powerups
@@ -749,7 +750,17 @@ void CopyToBodyQue(gentity_t *ent)
 	body->s.time2 = 0;
 	//}
 
-	body->activator = NULL;
+	body->activator         = NULL;
+	body->classProgress     = 0;
+	body->classProgressTime = 0;
+
+	// class taken while wounded: leave the body as uniform stealing would
+	if (body->classStolen)
+	{
+		BODY_TEAM(body) += 4;
+		body->s.eFlags  |= EF_HEADSHOT;
+		body->s.time2    = 1;
+	}
 	body->nextthink = level.time + BODY_TIME;
 	body->think     = BodySink;
 	body->die       = body_die;
@@ -3249,6 +3260,10 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 	{
 		ent->props_frame_state = -1;
 	}
+
+	client->classStolen    = qfalse;            // g_classChange: lootable once per spawn or revive
+	ent->classProgress     = 0;
+	ent->classProgressTime = 0;
 
 	ent->die        = player_die;
 	ent->waterlevel = 0;

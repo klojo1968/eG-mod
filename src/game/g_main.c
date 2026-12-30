@@ -522,6 +522,16 @@ void G_CheckForCursorHints(gentity_t *ent)
 
 	dist = VectorDistanceSquared(offset, tr->endpos);
 
+	// class stealing shows the uniform hint and its progress bar; a medic holding a syringe keeps the revive hint
+	if (tr->entityNum >= 0 && tr->entityNum < ENTITYNUM_WORLD && dist <= Square(CH_CORPSE_DIST)
+	    && G_CanStealClass(ent, &g_entities[tr->entityNum])
+	    && !(g_entities[tr->entityNum].client && ps->stats[STAT_PLAYER_CLASS] == PC_MEDIC && ps->weapon == WP_MEDIC_SYRINGE))
+	{
+		ps->serverCursorHint    = HINT_UNIFORM;
+		ps->serverCursorHintVal = MIN(g_entities[tr->entityNum].classProgress, 255);
+		return;
+	}
+
 	if (zooming)
 	{
 		hintDist = CH_MAX_DIST_ZOOM;
@@ -554,7 +564,10 @@ void G_CheckForCursorHints(gentity_t *ent)
 			        // optionally healing living players
 			        || (g_syringeHealing.integer == 1
 			            && traceEnt->client->ps.pm_type == PM_NORMAL
-			            && traceEnt->health <= (int)(traceEnt->client->ps.stats[STAT_MAX_HEALTH] * 0.25f))))
+			            && traceEnt->health <= (int)(traceEnt->client->ps.stats[STAT_MAX_HEALTH] * 0.25f))
+			        || (g_syringeHealing.integer == 2
+			            && traceEnt->client->ps.pm_type == PM_NORMAL
+			            && traceEnt->health < traceEnt->client->ps.stats[STAT_MAX_HEALTH])))
 			{
 				hintDist = CH_REVIVE_DIST;        // matches weapon_syringe in g_weapon.c
 				hintType = HINT_REVIVE;
@@ -1853,6 +1866,13 @@ void G_InitGame(int levelTime, int randomSeed, int restart, int etLegacyServer, 
 
 	// parse the key/value pairs and spawn gentities
 	G_SpawnEntitiesFromString();
+
+	if (!G_SoundIndex(GOOMBA_SOUND))
+	{
+		G_SoundIndex("sound/player/gib.wav");
+	}
+
+		// register early so clients load it with the map
 
 	// debris test
 	G_LinkDebris();

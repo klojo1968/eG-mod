@@ -577,6 +577,10 @@ struct gentity_s
 #endif
 
 	int lastSurfaceFlags;
+
+	qboolean classStolen;                       ///< corpses: class already taken (g_classChange)
+	int classProgress;                          ///< class stealing progress, 0 - 250
+	int classProgressTime;                      ///< level.time of the last progress step
 };
 
 /**
@@ -1079,6 +1083,9 @@ struct gclient_s
 	int deathTime;                          ///< if we are dead, when did we die
 
 	int disguiseClientNum;
+	qboolean goombaSoftLanding;                 ///< this frame's landing was on a player: skip fall damage
+	int goombaTime[MAX_CLIENTS];                ///< level.time each client was last stomped by us
+	qboolean classStolen;                       ///< someone already took our class since we last died
 
 	int medals;
 	float acc;
@@ -2149,6 +2156,8 @@ void G_PredictPmove(gentity_t *ent, float frametime);
 #define BODY_CHARACTER(ENT) ENT->s.onFireStart
 #define BODY_LAST_ACTIVATE(ENT) ENT->s.time
 
+qboolean G_CanStealClass(gentity_t *ent, gentity_t *traceEnt);
+
 void Cmd_FireTeam_MP_f(gentity_t *ent, unsigned int dwCommand, int value);
 
 void G_RemoveFromAllIgnoreLists(int clientNum);
@@ -2768,6 +2777,15 @@ fieldtype_t GetFieldType(const char *fieldname);
 // MAPVOTE
 void G_MapVoteInfoWrite(void);
 void G_MapVoteInfoRead(void);
+
+#define GOOMBA_SOUND            "sound/jetpilot/goomba.wav"
+
+// g_goombaFlags flags
+#define GOOMBA_ENEMIES_ONLY     BIT(0)
+#define GOOMBA_NO_HOP_DAMAGE    BIT(1)
+#define GOOMBA_NO_TEAM_HOP      BIT(2)
+#define GOOMBA_SOFT_LANDING     BIT(3)
+#define GOOMBA_INSTAGIB         BIT(4)
 
 // g_misc flags
 #define G_MISC_SHOVE_Z  BIT(0)

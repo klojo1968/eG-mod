@@ -895,14 +895,15 @@ void CG_RumbleEfx(float pitch, float yaw)
 #define SMOKEBOMB_STARTRADIUS 16
 #define SMOKEBOMB_FINALRADIUS 640
 
-// poison mine gas look, values taken from Nitmod 2.3.5 (CG_SpawnSmokeSprite for its weapons 50 and 51):
-// start size 7, alpha .25 and a dark green - Nitmod stores 255/180/0 here and overflows the byte conversion
-// when rendering, which ends up as rgb 1/76/0, so this is that colour in the 0-1 range
+// **grinch** Added for green smoke poison bomb and gasmine
+// poison mine gas look
+// start size 7, alpha .25 and a dark green  
 #define POISONGAS_SPRITESIZE 7.f
 #define POISONGAS_COLOUR_R   0.f
 #define POISONGAS_COLOUR_G   (76.f / 255.f)
 #define POISONGAS_COLOUR_B   0.f
 #define POISONGAS_ALPHA      .25f
+// **grinch** end change
 
 typedef struct smokesprite_s
 {
@@ -1075,6 +1076,7 @@ qboolean CG_SpawnSmokeSprite(centity_t *cent, float dist)
 		VectorCopy(cent->origin2, smokesprite->pos);
 		VectorCopy(bytedirs[Q_LCG(cent->currentState.time + cent->miscInt /*sprite number*/) % NUMVERTEXNORMALS], smokesprite->dir);
 		smokesprite->dir[2]   *= .5f;
+// **grinch** we need the poison smoke for WP_POISON_BOMB or WP_POISON_MINE.
 		if (cent->currentState.weapon == WP_POISON_BOMB || cent->currentState.weapon == WP_POISON_MINE)
 		{
 			// poison gas: a translucent green cloud, the smoke puff texture is grey scale so the vertex colour tints it
@@ -1086,13 +1088,15 @@ qboolean CG_SpawnSmokeSprite(centity_t *cent, float dist)
 		}
 		else
 		{
+// **grinch** we need the normall smoke for cover		
 			smokesprite->size      = 16.f;
 			smokesprite->colour[0] = .35f; // + crandom() * .1f;
 			smokesprite->colour[1] = smokesprite->colour[0];
 			smokesprite->colour[2] = smokesprite->colour[0];
 			smokesprite->colour[3] = .8f;
+// **grinch** needed for the if then statement
 		}
-
+// **grinch** end change
 		// Advance sprite
 		if (!CG_SmokeSpritePhysics(smokesprite, dist))
 		{

@@ -2154,7 +2154,9 @@ static void CG_DemoRewindFixEffects(void)
 		}
 
 		// reset time for landmine flag
+// **grinch** we need to process all IS_LANDMINE_WEAPON
 		if (IS_LANDMINE_WEAPON(cent->currentState.weapon))
+// **grinch** end change
 		{
 			cent->lerpFrame.frameTime = cg.time;
 		}

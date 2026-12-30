@@ -545,7 +545,11 @@ void G_AddKillSkillPoints(gentity_t *attacker, meansOfDeath_t mod, hitRegion_t h
 
 	skillType = GetMODTableData(mod)->skillType;
 
-	G_AddSkillPoints(attacker, skillType, points, reason);
+	// kill types such as MOD_GOOMBA have no skill: SK_NUM_SKILLS is past the end of the XP arrays
+	if (skillType < SK_NUM_SKILLS)
+	{
+		G_AddSkillPoints(attacker, skillType, points, reason);
+	}
 
 	// prepare scoreboard
 	CalculateRanks();

@@ -125,7 +125,9 @@ static void CG_ShoutcastPlayerAmmoValue(clientInfo_t *ci, int *ammo, int *clips)
 	}
 	else
 	{
+// **grinch** we need ALL landmine weapons
 		if (IS_LANDMINE_WEAPON(curWeap))
+// **grinch** end change
 		{
 			if (!cgs.gameManager)
 			{
@@ -143,6 +145,7 @@ static void CG_ShoutcastPlayerAmmoValue(clientInfo_t *ci, int *ammo, int *clips)
 				}
 			}
 		}
+// **grinch** We need the tripmine added
 		 else if (curWeap == WP_TRIPMINE)
 			 {
 			if (!cgs.gameManager)
@@ -161,6 +164,7 @@ static void CG_ShoutcastPlayerAmmoValue(clientInfo_t *ci, int *ammo, int *clips)
 					}
 				 }
 			 }
+// **grinch** end change
 		else
 		{
 			// some weapons don't draw ammo clip count text

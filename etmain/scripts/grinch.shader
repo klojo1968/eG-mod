@@ -326,7 +326,6 @@ shaderfix/rank11
 	 }
 }
 
-//N!trox* - From ETPub:
 // forty - transparent gun models
 textures/sfx/transgunRed
 { 
@@ -399,26 +398,6 @@ icons/iconw_mp5_1_select
 		map icons/iconw_mp5_1_select.tga
 		blendFunc blend
 		rgbGen vertex
-	}
-}
-
-textures/egypt_floor_sd/marblefloor_c04
-{
-	{
-		map textures/goldrush-env.tga
-		rgbGen identity
-		tcGen environment
-		tcMod scale 0.9 0.9
-	}
-	{
-		map textures/egypt_floor_sd/marblefloor_c04.tga
-		blendfunc blend
-		rgbGen identity
-	}
-	{
-		map $lightmap
-		blendfunc filter
-		rgbGen identity
 	}
 }
 

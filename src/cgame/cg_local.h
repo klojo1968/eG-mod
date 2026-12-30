@@ -737,7 +737,9 @@ typedef enum
 	W_PART_5,
 	W_PART_6,
 	W_PART_7,
+// **grinch** WP_M97 needs one more part
 	W_PART_8,
+// **grinch**	
 	W_MAX_PARTS
 } barrelType_t;
 
@@ -958,7 +960,9 @@ typedef struct weaponInfo_s
 	partModel_t partModels[W_NUM_TYPES][W_MAX_PARTS];
 	qhandle_t flashModel[W_NUM_TYPES];
 	float flashScale[2];
+// **grinch** WP_M97 needs this
 	float scaleFirstPerson;             ///< Jaymod - scale of the first person weapon model (0 = unscaled)
+// **grinch**
 	qhandle_t modModels[6];             ///< like the scope for the rifles
 
 	vec3_t flashDlightColor;
@@ -1145,7 +1149,9 @@ typedef struct
 } demoBackwardsCompat_t;
 
 #define MAX_WEAP_BANKS_MP          10
+// **grinch** need one more place in the wepaonback for shotgun WP_M97
 #define MAX_WEAPS_IN_BANK_MP       19
+// **grinch** end
 #define MAX_WEAP_BANK_SWITCH_ORDER 4
 
 #define MAX_BACKUP_STATES (CMD_BACKUP_ETL + 2)
@@ -1503,7 +1509,9 @@ typedef struct
 	char maxRockets[MAX_QPATH];
 	char maxRiflegrenades[MAX_QPATH];
 	char maxLandmines[MAX_QPATH];
+// **grinch** WP_TRIPMINES
 	char maxTripmines[MAX_QPATH];
+// **grinch**
 	int maxPlayers;
 
 	int binocZoomTime;
@@ -1657,8 +1665,9 @@ typedef struct
 	qhandle_t machinegunBrassModel;
 	qhandle_t panzerfaustBrassModel;
 	qhandle_t smallgunBrassModel;
+// **grinch** WP_M97
 	qhandle_t shotgunBrassModel;        ///< Jaymod M97 shell
-
+// **grinch** end
 	qhandle_t railCoreShader;
 	qhandle_t ropeShader;
 
@@ -1669,7 +1678,9 @@ typedef struct
 
 	qhandle_t medicReviveShader;
 	qhandle_t medicReviveShader2;
+// **grinch** POISON SMOKE
 	qhandle_t poisonedShader;           ///< sprite over poisoned players
+// **grinch** end
 	qhandle_t disguisedShader;
 	qhandle_t voiceChatShader;
 	qhandle_t voiceChatOrangeShader;
@@ -2543,8 +2554,9 @@ typedef struct cgs_s
 	char mapname[MAX_QPATH];
 	char rawmapname[MAX_QPATH];
 	float weaponRestrictions;
+// **grinch** needed for new mine shaders
 	int serverMiscFlags;                    ///< server g_misc (bit 16 coloured enemy mines)
-
+// **grinch** end
 	int voteTime;
 	int voteYes;
 	int voteNo;
@@ -2810,8 +2822,10 @@ typedef struct cgs_s
 
 	int scoresCount;
 	char scores[MAX_SCORES_CMDS][MAX_STRING_CHARS];
+// **grinch** DOUBLEJUMP
 	int doubleJump;
 	float doubleJumpHeight;
+// **grinch** end
 } cgs_t;
 
 //==============================================================================

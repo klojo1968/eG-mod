@@ -1056,6 +1056,7 @@ static void CG_Smoker(centity_t *cent)
 	cent->lastTrailTime = cg.time;  // time we were last received at the client
 }
 
+// **grinch** need shaders for the spotted mines 
 /**
  * @brief shader for an enemy mine seen with Battle Sense trap awareness: white
  * construction shader, or with server g_misc bit 16 (NitMod) transparent red (Axis) / blue (Allies)
@@ -1076,6 +1077,8 @@ static void CG_SpottedMineShader(centity_t *cent, refEntity_t *ent)
 	ent->shaderRGBA[3] = 255;
 	ent->customShader  = cgs.media.shoutcastLandmineShader;
 }
+// **grinch** end change
+
 
 static void CG_DrawLandmine(centity_t *cent, refEntity_t *ent)
 {
@@ -1248,6 +1251,8 @@ static qboolean CG_LerpRifleGrenadeDir(centity_t *cent, vec3_t outDir)
 	return qtrue;
 }
 
+// **grinch** the tripmine fucntion
+
 /**
  * @brief CG_Tripmine draws a wall-mounted tripmine and, once armed, its laser 
  *
@@ -1356,6 +1361,8 @@ static void CG_Tripmine(centity_t *cent, const weaponInfo_t *weapon)
 	trap_R_AddRefEntityToScene(&beam);
 }
 
+// **grinch** end change
+
 static void CG_Missile(centity_t *cent)
 {
 	refEntity_t        ent;
@@ -1368,13 +1375,12 @@ static void CG_Missile(centity_t *cent)
 		s1->weapon = 0;
 	}
 	weapon = &cg_weapons[s1->weapon];
-
+// **grinch** we have a new WP_TRIPMINE, WP_POISON_BOMB adn WP_POISON_MINE we need to process
 	if (s1->weapon == WP_TRIPMINE)
 	{
 		CG_Tripmine(cent, weapon);
 		return;
 	}
-
 	if (s1->weapon == WP_SMOKE_BOMB || s1->weapon == WP_POISON_BOMB || s1->weapon == WP_POISON_MINE)
 	{
 		// the smoke effect
@@ -1382,6 +1388,7 @@ static void CG_Missile(centity_t *cent)
 		// is only 0/1/2 - mine states - before that, and the smoke renderer ignores those)
 		CG_RenderSmokeGrenadeSmoke(cent, weapon);
 	}
+// **grinch** end change
 	else if (s1->weapon == WP_SATCHEL && s1->clientNum == cg.snap->ps.clientNum)
 	{
 		// use snap client number so that the detonator works right when spectating (#218)
@@ -1509,8 +1516,9 @@ static void CG_Missile(centity_t *cent)
 		}
 	}
 	ent.renderfx = weapon->missileRenderfx | RF_NOSHADOW;
-
+// **grinch** we need to process all landmines (normal, poison, etc )
 	if (IS_LANDMINE_WEAPON(cent->currentState.weapon))
+// **grinch** end change
 	{
 		// shoutcasters can see armed landmines
 		if (cgs.clientinfo[cg.clientNum].team == TEAM_SPECTATOR && !cgs.clientinfo[cg.clientNum].shoutcaster)
@@ -1558,7 +1566,9 @@ static void CG_Missile(centity_t *cent)
 						}
 						else
 						{
+// **grinch** we need the new chader for spotted mines
 							CG_SpottedMineShader(cent, &ent);
+// **grinch** end change						
 						}
 					}
 					else
@@ -1578,9 +1588,9 @@ static void CG_Missile(centity_t *cent)
 			}
 		}
 
-			// triggered (a poison mine keeps the lowered model while its gas cloud is out, effect1Time is then the cloud radius or -1)
+// **grinch**  triggered (a poison mine keeps the lowered model while its gas cloud is out, effect1Time is then the cloud radius or -1)
 			if (cent->currentState.effect1Time == 2 || (cent->currentState.weapon == WP_POISON_MINE && (cent->currentState.effect1Time > 2 || cent->currentState.effect1Time == -1)))
-
+// **grinch** end change
 		{
 			ent.origin[2]    -= 8;
 			ent.oldorigin[2] -= 8;
