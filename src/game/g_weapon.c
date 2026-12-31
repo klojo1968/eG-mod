@@ -2855,6 +2855,10 @@ void G_DynamitePlantedAnnoucement(gentity_t *traceEnt, gentity_t *ent, gentity_t
 	// give explode score to guy who armed it
 	traceEnt->parent = ent;
 
+	// tell clients which objective this is, for the HUD dynamite counter
+	// (objective index + 1, 0 means not planted at an objective)
+	traceEnt->s.effect3Time = pm->s.effect3Time + 1;
+
 	// dyno chaining
 	traceEnt->onobjective = hit;
 	G_DPrintf("dyno chaining: hit: %p\n", hit);
@@ -2925,7 +2929,7 @@ void G_ArmDynamite(gentity_t *traceEnt, gentity_t *ent)
 	traceEnt->s.otherEntityNum = ent->s.number;
 
 	// arm it
-	traceEnt->nextthink = level.time + 30000;
+	traceEnt->nextthink = level.time + DYNAMITE_FUSE_TIME;
 	traceEnt->think     = G_ExplodeMissile;
 
 	// moved down here to prevent two prints when dynamite IS near objective

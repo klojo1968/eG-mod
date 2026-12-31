@@ -1352,6 +1352,7 @@ typedef struct
 	float damageX, damageY, damageValue;
 
 	int grenLastTime;
+	int dynamiteClickTime;                      ///< last click while holding dynamite, 0 if not holding
 	int lastBeingRevivedTime;
 	int lastReviveTime;
 	qboolean spawnInvulnerability;
@@ -4188,7 +4189,7 @@ typedef struct
  * NOTE : Keep this in sync with the concrete HUD component members in
  * hudStucture_t and the non-alias entries in hudComponentFields[].
  */
-#define HUD_COMPONENTS_NUM 63
+#define HUD_COMPONENTS_NUM 64
 
 #define NUM_PM_STACK 4 ///< Number of popup message stacks, drives the popupmessages[] array size
 
@@ -4307,6 +4308,7 @@ typedef struct hudStructure_s
 	hudComponent_t scTeamNamesAxis;
 	hudComponent_t scTeamNamesAllies;
 	hudComponent_t iconfeed;
+	hudComponent_t dynamitecounter;
 
 	hudComponent_t *components[HUD_COMPONENTS_NUM];
 } hudStucture_t;
@@ -4433,6 +4435,7 @@ void CG_DrawSkills(hudComponent_t *comp);
 void CG_DrawXP(hudComponent_t *comp);
 void CG_DrawRank(hudComponent_t *comp);
 void CG_DrawLivesLeft(hudComponent_t *comp);
+void CG_DrawDynamiteCounter(hudComponent_t *comp);
 void CG_DrawRespawnTimer(hudComponent_t *comp);
 void CG_DrawSpawnTimer(hudComponent_t *comp);
 void CG_DrawLocalTime(hudComponent_t *comp);

@@ -1361,6 +1361,8 @@ typedef struct weapontable_s
 
 } weaponTable_t;
 
+#define DYNAMITE_FUSE_TIME 30000 ///< msec from arming to explosion
+
 #define WEAPON_CLASS_FOR_MOD_NO       -1
 #define WEAPON_CLASS_FOR_MOD_EXPLOSIVE 0
 #define WEAPON_CLASS_FOR_MOD_SATCHEL   1
