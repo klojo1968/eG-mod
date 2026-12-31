@@ -134,6 +134,7 @@ vmCvar_t g_playDead;
 vmCvar_t g_throwingKnives;
 vmCvar_t g_throwKnifeEffects;
 
+
 vmCvar_t g_classChange;
 
 vmCvar_t g_weapons;
