@@ -1659,7 +1659,7 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 
 	// add to the attacker's hit counter (but only if target is a client)
 	if (attacker && attacker->client && targ->client  && targ != attacker &&
-	    mod != MOD_SWITCHTEAM && mod != MOD_SWAP_PLACES && mod != MOD_SUICIDE && mod != MOD_POISON) // poison ticks play no hitsounds
+	    mod != MOD_SWITCHTEAM && mod != MOD_SWAP_PLACES && mod != MOD_SUICIDE && !IS_POISON_MOD(mod)) // poison ticks play no hitsounds
 	{
 		if (onSameTeam || (targ->client->ps.powerups[PW_OPS_DISGUISED] && (g_friendlyFire.integer & 1)))
 		{
@@ -1870,6 +1870,19 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 		}
 	}
 
+// set after all damage reductions, so the cvar damage is exact
+	if (mod == MOD_THROWKNIFE && targ->client && wasAlive)
+	{
+		if (g_throwKnifeEffects.integer & THROWKNIFE_INSTANTKILL)
+		{
+			take = targ->health;
+		}
+		else if (g_throwKnifeEffects.integer & THROWKNIFE_HALFHP)
+		{
+			take = (targ->client->ps.stats[STAT_MAX_HEALTH] + 1) / 2;
+		}
+	}
+
 #ifndef DEBUG_STATS
 	if (g_debugDamage.integer)
 #endif
@@ -1917,7 +1930,7 @@ void G_DamageExt(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec
 			targ->client->ps.persistant[PERS_ATTACKER] = ENTITYNUM_WORLD;
 		}
 		// poison ticks (up to 20 a second) give no screen blood and no view kick
-		if (mod != MOD_POISON)
+		if (!IS_POISON_MOD(mod))
 		{
 			targ->client->damage_blood     += take;
 			targ->client->damage_knockback += knockback;

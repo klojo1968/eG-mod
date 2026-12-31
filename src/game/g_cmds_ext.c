@@ -1457,6 +1457,7 @@ const unsigned int cQualifyingShots[WS_MAX] =
 	10,     // 28 WS_TRIPMINE
 	10,     // 29 WS_POISON_MINE
 	10,     // 30 WS_M97
+	10,     // 31 WS_THROWKNIFE
 };
 
 /**

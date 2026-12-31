@@ -345,6 +345,8 @@ modTable_t modTable[MOD_NUM_MODS] =
 	{ MOD_POISON_BOMB,                        WP_POISON_BOMB,          qfalse,    qfalse,     WEAPON_CLASS_FOR_MOD_NO,        qfalse,      "was gassed by",             "'s Poison Bomb",                 "choked on his own poison gas",                        NULL,                                     "MOD_POISON_BOMB",          SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS, 3.f,             3.f,             {0.f, 0.f, 0.f, 0.f}, qfalse,      "poison bomb",         3,            WS_MAX        	 },
 	{ MOD_M97,                                WP_M97,                  qfalse,    qfalse,     WEAPON_CLASS_FOR_MOD_NO,        qfalse,      "was killed by",             "'s M97",                         "killed himself",                        NULL,                                     "MOD_M97",                                SK_LIGHT_WEAPONS,                            3.f,             0.f,             {5.f, 3.f, 3.f, 3.f}, qfalse,      "",                    2,            WS_M97             },
 	{ MOD_GOOMBA,                             WP_NONE,                 qfalse,    qfalse,     WEAPON_CLASS_FOR_MOD_NO,        qfalse,      "was grinched by",           "",                               "killed himself",                        NULL,                                     "MOD_GOOMBA",                             SK_LIGHT_WEAPONS,                            5.f,             0.f,             {5.f, 0.f, 0.f, 0.f}, qfalse,      "",                    1,            WS_MAX             },
+	{ MOD_THROWKNIFE,          WP_KNIFE, qfalse, qfalse, WEAPON_CLASS_FOR_MOD_NO, qfalse, "was skewered by", "'s throwing knife", "skewered himself", NULL, "MOD_THROWKNIFE", SK_LIGHT_WEAPONS, 3.f, 0.f, {0.f, 0.f, 0.f, 0.f}, qfalse, "knife", 1, WS_THROWKNIFE },
+	{ MOD_THROWKNIFE_POISON,   WP_KNIFE, qfalse, qfalse, WEAPON_CLASS_FOR_MOD_NO, qfalse, "was poisoned by", "'s throwing knife", "poisoned himself", NULL, "MOD_THROWKNIFE_POISON", SK_LIGHT_WEAPONS, 3.f, 0.f, {0.f, 0.f, 0.f, 0.f}, qfalse, "poison", 1, WS_THROWKNIFE },
 
 };
 
@@ -4775,7 +4777,8 @@ const weap_ws_t aWeaponInfo[WS_MAX] =
 	{ qfalse, "SRNG", "Syringe"    },  // 27 WS_SYRINGE
 	{ qfalse, "TRPM", "Tripmine"   },  // 28 WS_TRIPMINE
 	{ qfalse, "PGMN", "Pois.Mine"  },  // 29 WS_POISON_MINE
-	{ qfalse, "M97",  "M97"        }   // 30 WS_M97
+	{ qfalse, "M97",  "M97"        },  // 30 WS_M97
+	{ qfalse, "TKNF", "T.Knife"    }   // 31 WS_THROWKNIFE
 };
 
 /**

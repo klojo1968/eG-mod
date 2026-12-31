@@ -2285,7 +2285,7 @@ void CG_parseWeaponStatsGS_cmd(void)
 
 		for (i = WS_KNIFE; i < WS_MAX; i++)
 		{
-			if (weaponMask & (1 << i))
+			if (weaponMask & (1u << i))
 			{
 				nHits      = Q_atoi(CG_Argv(iArg++));
 				nShots     = Q_atoi(CG_Argv(iArg++));
@@ -2510,7 +2510,7 @@ void CG_parseWeaponStats_cmd(void(txt_dump) (const char *))
 
 		for (i = WS_KNIFE; i < WS_MAX; i++)
 		{
-			if (dwWeaponMask & (1 << i))
+			if (dwWeaponMask & (1u << i))
 			{
 				hits      = Q_atoi(CG_Argv(iArg++));
 				atts      = Q_atoi(CG_Argv(iArg++));
@@ -3045,6 +3045,13 @@ static void CG_ServerCommand(void)
 	if (!cmd[0])
 	{
 		// server claimed the command
+		return;
+	}
+
+	if (!Q_stricmp(cmd, "tknife"))
+	{
+		// 1 the throw starts, 0 it was cancelled
+		cg.throwKnifeTime = Q_atoi(CG_Argv(1)) ? cg.time : 0;
 		return;
 	}
 

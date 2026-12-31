@@ -166,7 +166,16 @@ int Add_Ammo(gentity_t *ent, weapon_t weapon, int count, qboolean fillClip)
  */
 qboolean AddMagicAmmo(gentity_t *receiver, int numOfClips)
 {
-	return BG_AddMagicAmmo(&receiver->client->ps, receiver->client->sess.skill, receiver->client->sess.sessionTeam, numOfClips);
+	qboolean needsKnives = G_NeedsThrowingKnives(receiver);
+	qboolean added       = BG_AddMagicAmmo(&receiver->client->ps, receiver->client->sess.skill, receiver->client->sess.sessionTeam, numOfClips);
+
+	// numOfClips 0 only asks whether there is anything to give
+	if (needsKnives && numOfClips)
+	{
+		receiver->client->throwingKnives = g_throwingKnives.integer;
+	}
+
+	return added || needsKnives;
 }
 
 /**
@@ -729,7 +738,9 @@ void Touch_Item(gentity_t *ent, gentity_t *other, trace_t *trace)
 	}
 
 	// the same pickup rules are used for client side and server side
-	if (!BG_CanItemBeGrabbed(&ent->s, &other->client->ps, other->client->sess.skill, other->client->sess.sessionTeam))
+	// an ammo pack is also worth taking when only throwing knives are missing
+	if (!BG_CanItemBeGrabbed(&ent->s, &other->client->ps, other->client->sess.skill, other->client->sess.sessionTeam)
+	    && !(ent->item->giType == IT_WEAPON && ent->item->giWeapon == WP_AMMO && G_NeedsThrowingKnives(other)))
 	{
 		return;
 	}

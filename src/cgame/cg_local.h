@@ -1340,6 +1340,7 @@ typedef struct
 
 	//==========================
 
+	int throwKnifeTime;                                 ///< cg.time a knife throw started
 	int weaponSelectTime;
 	int weaponAnimation;
 	int weaponAnimationTime;

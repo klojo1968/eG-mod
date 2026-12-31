@@ -2752,6 +2752,44 @@ static void CG_ApplyETLDynamicGunFovOffset(refEntity_t *hand, weapon_t weaponNum
 }
 
 /**
+ * @brief First person knife throw: wind up, flick forward, then draw the next knife from below.
+ * Timings match the THROWKNIFE_ values in the game module.
+ * @param[in,out] origin
+ * @param[in,out] angles
+ */
+static void CG_ThrowKnifeOffset(vec3_t origin, vec3_t angles)
+{
+	// time (ms), forward, up, pitch (negative tips the blade back)
+	static const float keys[][4] =
+	{
+		{ 0,   0,  0,   0   },
+		{ 150, -6, 3,   -35 },
+		{ 250, 10, -1,  40  },
+		{ 350, 2,  -16, 45  },
+		{ 550, 0,  0,   0   },
+	};
+	int   t = cg.time - cg.throwKnifeTime;
+	int   i;
+	float frac;
+
+	if (!cg.throwKnifeTime || t < 0 || t >= keys[ARRAY_LEN(keys) - 1][0]
+	    || (cg.predictedPlayerState.weapon != WP_KNIFE && cg.predictedPlayerState.weapon != WP_KNIFE_KABAR))
+	{
+		return;
+	}
+
+	for (i = 1; t >= keys[i][0]; i++)
+	{
+	}
+
+	frac = (t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]);
+
+	VectorMA(origin, keys[i - 1][1] + frac * (keys[i][1] - keys[i - 1][1]), cg.refdef_current->viewaxis[0], origin);
+	VectorMA(origin, keys[i - 1][2] + frac * (keys[i][2] - keys[i - 1][2]), cg.refdef_current->viewaxis[2], origin);
+	angles[PITCH] += keys[i - 1][3] + frac * (keys[i][3] - keys[i - 1][3]);
+}
+
+/**
  * @brief Add the weapon, and flash for the player's view
  * @param[in] ps
  */
@@ -2983,6 +3021,8 @@ void CG_AddViewWeapon(playerState_t *ps)
 		VectorMA(hand->origin, gunoff[0], cg.refdef_current->viewaxis[0], hand->origin);
 		VectorMA(hand->origin, gunoff[1], cg.refdef_current->viewaxis[1], hand->origin);
 		VectorMA(hand->origin, (gunoff[2] + fovOffset), cg.refdef_current->viewaxis[2], hand->origin);
+
+		CG_ThrowKnifeOffset(hand->origin, angles);
 
 		AnglesToAxis(angles, hand->axis);
 

@@ -150,6 +150,398 @@ gentity_t *Weapon_Knife(gentity_t *ent)
 	return NULL;
 }
 
+#define THROWKNIFE_SPEED      1800
+#define THROWKNIFE_DAMAGE     35     ///< used when the instant kill and half HP bits are both off
+#define THROWKNIFE_DELAY      1000   ///< ms between throws
+#define THROWKNIFE_WINDUP     250    ///< ms from letting go of the button to the knife leaving the hand
+#define THROWKNIFE_ANIMTIME   550    ///< ms the hand is busy after letting go, matches CG_ThrowKnifeOffset
+#define THROWKNIFE_HOLDTIME   500    ///< weaponTime kept up while the button is held
+#define THROWKNIFE_LIFETIME   3000   ///< ms of flight
+#define THROWKNIFE_RESTTIME   30000  ///< ms a knife can be picked up
+#define THROWKNIFE_MAXWORLD   64     ///< keeps knives from using up the entity slots
+
+/// knife->count
+enum
+{
+	KNIFE_FLYING,  ///< lethal
+	KNIFE_FALLING, ///< harmless
+	KNIFE_RESTING  ///< can be picked up
+};
+
+/**
+ * @brief Let a knife drop harmlessly from where it is
+ * @param[in,out] knife
+ */
+static void G_ThrowKnifeFall(gentity_t *knife)
+{
+	G_SetOrigin(knife, knife->r.currentOrigin);
+	knife->s.pos.trType = TR_GRAVITY;
+	knife->s.pos.trTime = level.time;
+	knife->count        = KNIFE_FALLING;
+	knife->timestamp    = level.time + THROWKNIFE_LIFETIME;
+	knife->nextthink    = level.time + 1;
+	trap_LinkEntity(knife);
+}
+
+/**
+ * @brief Stick a knife into a surface or lay it on the floor
+ * @param[in,out] knife
+ * @param[in] tr
+ */
+static void G_ThrowKnifeRest(gentity_t *knife, trace_t *tr)
+{
+	vec3_t velocity, angles;
+
+	BG_EvaluateTrajectoryDelta(&knife->s.pos, level.time, velocity, qfalse, knife->s.effect2Time);
+	vectoangles(velocity, angles);
+
+	// a dropped knife lies flat on the floor, a thrown one stays stuck at the angle it hit
+	if (knife->count == KNIFE_FALLING && tr->plane.normal[2] > 0.7f)
+	{
+		angles[PITCH] = 0;
+		angles[ROLL]  = 90;
+	}
+
+	G_SetOrigin(knife, tr->endpos);
+	knife->s.apos.trType = TR_STATIONARY;
+	VectorCopy(angles, knife->s.apos.trBase);
+	VectorClear(knife->s.apos.trDelta);
+	VectorCopy(tr->plane.normal, knife->pos2);
+	knife->r.svFlags = 0;
+	knife->count     = KNIFE_RESTING;
+	knife->timestamp = level.time + THROWKNIFE_RESTTIME;
+	knife->nextthink = level.time + 500;
+	trap_LinkEntity(knife);
+}
+
+/**
+ * @brief Give a resting knife to the first player touching it who has room for it
+ * @param[in,out] knife
+ */
+static void G_ThrowKnifePickup(gentity_t *knife)
+{
+	gentity_t *player;
+	trace_t   tr;
+	int       i, j;
+
+	for (i = 0; i < level.numConnectedClients; i++)
+	{
+		player = &g_entities[level.sortedClients[i]];
+
+		if (!G_NeedsThrowingKnives(player) || player->client->ps.pm_type != PM_NORMAL
+		    || (player->client->ps.pm_flags & (PMF_LIMBO | PMF_PLAYDEAD)))
+		{
+			continue;
+		}
+
+		for (j = 0; j < 3; j++)
+		{
+			if (knife->r.currentOrigin[j] < player->r.absmin[j] - 16 || knife->r.currentOrigin[j] > player->r.absmax[j] + 16)
+			{
+				break;
+			}
+		}
+
+		if (j != 3)
+		{
+			continue;
+		}
+
+		// no grabbing through walls
+		trap_Trace(&tr, player->client->ps.origin, NULL, NULL, knife->r.currentOrigin, player->s.number, MASK_SOLID);
+		if (tr.fraction < 1.0f)
+		{
+			continue;
+		}
+
+		player->client->throwingKnives++;
+		G_Sound(player, G_SoundIndex("sound/misc/w_pkup.wav"));
+		G_FreeEntity(knife);
+		return;
+	}
+}
+
+/**
+ * @brief Flight, fall and pickup of a thrown knife
+ * @param[in,out] knife
+ */
+static void G_ThrowKnifeThink(gentity_t *knife)
+{
+	gentity_t *owner = &g_entities[knife->r.ownerNum];
+	gentity_t *hit, *tent;
+	trace_t   tr;
+	vec3_t    origin, dir, end;
+	int       health;
+
+	// hang in the air while the match is paused
+	if (level.match_pause != PAUSE_NONE)
+	{
+		if (knife->count != KNIFE_RESTING)
+		{
+			knife->s.pos.trTime  += level.frameTime;
+			knife->s.apos.trTime += level.frameTime;
+		}
+		knife->timestamp += level.frameTime;
+		knife->nextthink  = level.time + 1;
+		return;
+	}
+
+	if (level.time >= knife->timestamp)
+	{
+		G_FreeEntity(knife);
+		return;
+	}
+
+	if (knife->count == KNIFE_RESTING)
+	{
+		knife->nextthink = level.time + 100;
+
+		// whatever it was stuck in may be gone or have moved (doors, lifts, breakables)
+		VectorMA(knife->r.currentOrigin, -8, knife->pos2, end);
+		trap_Trace(&tr, knife->r.currentOrigin, NULL, NULL, end, knife->s.number, MASK_SOLID);
+		if (tr.fraction == 1.0f && !tr.startsolid)
+		{
+			G_ThrowKnifeFall(knife);
+			return;
+		}
+
+		G_ThrowKnifePickup(knife);
+		return;
+	}
+
+	// a lethal knife is void once its thrower left or changed team
+	if (knife->count == KNIFE_FLYING
+	    && (!owner->inuse || !owner->client || owner->client->pers.connected != CON_CONNECTED
+	        || owner->client->sess.sessionTeam != (team_t)knife->s.teamNum))
+	{
+		G_FreeEntity(knife);
+		return;
+	}
+
+	BG_EvaluateTrajectory(&knife->s.pos, level.time, origin, qfalse, knife->s.effect2Time);
+
+	// downed players are CONTENTS_CORPSE, so the knife flies over them
+	trap_Trace(&tr, knife->r.currentOrigin, knife->r.mins, knife->r.maxs, origin,
+	           knife->count == KNIFE_FLYING ? knife->r.ownerNum : knife->s.number,
+	           knife->count == KNIFE_FLYING ? CONTENTS_SOLID | CONTENTS_BODY : MASK_SOLID);
+
+	if (tr.fraction == 1.0f && !tr.startsolid)
+	{
+		VectorCopy(origin, knife->r.currentOrigin);
+		knife->nextthink = level.time + 1;
+		trap_LinkEntity(knife);
+		return;
+	}
+
+	// lost in the sky or in a no drop area
+	if (tr.startsolid || (tr.surfaceFlags & (SURF_NOIMPACT | SURF_SKY)) || (trap_PointContents(tr.endpos, -1) & CONTENTS_NODROP))
+	{
+		G_FreeEntity(knife);
+		return;
+	}
+
+	if (knife->count == KNIFE_FALLING)
+	{
+		G_ThrowKnifeRest(knife, &tr);
+		return;
+	}
+
+	hit = &g_entities[tr.entityNum];
+
+	tent                   = G_TempEntity(tr.endpos, tr.entityNum < MAX_CLIENTS ? EV_MISSILE_HIT : EV_MISSILE_MISS);
+	tent->s.otherEntityNum = tr.entityNum;
+	tent->s.eventParm      = DirToByte(tr.plane.normal);
+	tent->s.weapon         = WP_KNIFE;
+	tent->s.clientNum      = knife->r.ownerNum;
+
+	if (tr.entityNum == ENTITYNUM_WORLD || !hit->takedamage)
+	{
+		G_ThrowKnifeRest(knife, &tr);
+		return;
+	}
+
+	health = hit->health;
+	VectorCopy(knife->s.pos.trDelta, dir);
+	G_Damage(hit, owner, owner, dir, tr.endpos, THROWKNIFE_DAMAGE, 0, MOD_THROWKNIFE);
+
+	// poison only if the hit really hurt (not spawn shield, friendly fire off, ...)
+	if ((g_throwKnifeEffects.integer & THROWKNIFE_POISON) && hit->client && health > 0 && hit->health > 0 && hit->health < health)
+	{
+		G_PoisonPlayer(hit, owner);
+		hit->client->poisonMod = MOD_THROWKNIFE_POISON;
+	}
+
+	// drop at the victim's feet
+	VectorCopy(tr.endpos, knife->r.currentOrigin);
+	G_ThrowKnifeFall(knife);
+}
+
+/**
+ * @brief Is this a living player with room for another throwing knife?
+ * @param[in] ent
+ * @return
+ */
+qboolean G_NeedsThrowingKnives(gentity_t *ent)
+{
+	return ent && ent->inuse && ent->client && ent->health > 0
+	       && (ent->client->sess.sessionTeam == TEAM_AXIS || ent->client->sess.sessionTeam == TEAM_ALLIES)
+	       && ent->client->throwingKnives < g_throwingKnives.integer;
+}
+
+/**
+ * @brief Can this player throw (or finish throwing) a knife right now?
+ * @param[in] ent
+ * @return
+ */
+static qboolean G_CanThrowKnife(gentity_t *ent)
+{
+	gclient_t *client = ent->client;
+
+	return g_throwingKnives.integer > 0 && level.match_pause == PAUSE_NONE && !level.intermissiontime
+	       && ent->health > 0 && !client->freezed && client->ps.pm_type == PM_NORMAL
+	       && (client->sess.sessionTeam == TEAM_AXIS || client->sess.sessionTeam == TEAM_ALLIES)
+	       && !(client->ps.pm_flags & (PMF_LIMBO | PMF_PLAYDEAD)) && !client->ps.persistant[PERS_HWEAPON_USE]
+	       && (client->ps.weapon == WP_KNIFE || client->ps.weapon == WP_KNIFE_KABAR);
+}
+
+/**
+ * @brief Ready a throw (+attack2 pressed while holding a knife), it starts when the button is let go
+ * @param[in,out] ent
+ */
+void G_ThrowKnife(gentity_t *ent)
+{
+	gclient_t *client = ent->client;
+
+	if (!G_CanThrowKnife(ent) || client->ps.weaponstate != WEAPON_READY || level.time < client->throwKnifeNextTime
+	    || client->throwKnifeHoldTime || client->throwKnifeReleaseTime || client->throwingKnives <= 0)
+	{
+		return;
+	}
+
+	client->throwKnifeHoldTime = level.time;
+
+	// no stabbing while the button is held
+	client->ps.weaponstate = WEAPON_FIRING;
+	client->ps.weaponTime  = THROWKNIFE_HOLDTIME;
+}
+
+/**
+ * @brief Run a pending throw: wait for the button to be let go, then animate and release the knife.
+ * Called for every user command.
+ * @param[in,out] ent
+ */
+void G_ThrowKnifeRelease(gentity_t *ent)
+{
+	gclient_t *client = ent->client;
+	gentity_t *knife, *oldest = NULL;
+	vec3_t    fwd, rt, upv, start;
+	int       i, total = 0;
+
+	if (!client->throwKnifeHoldTime && !client->throwKnifeReleaseTime)
+	{
+		return;
+	}
+
+	// switching weapon, dying, pausing and so on cancels the throw, the knife is kept
+	if (!G_CanThrowKnife(ent) || client->throwingKnives <= 0 || client->pers.cmd.weapon != client->ps.weapon
+	    || (client->ps.eFlags & EF_VIEWING_CAMERA))
+	{
+		client->throwKnifeHoldTime    = 0;
+		client->throwKnifeReleaseTime = 0;
+
+		if (client->ps.weaponstate == WEAPON_FIRING)
+		{
+			client->ps.weaponstate = WEAPON_READY;
+			client->ps.weaponTime  = 0;
+		}
+
+		trap_SendServerCommand(ent - g_entities, "tknife 0");
+		return;
+	}
+
+	if (client->throwKnifeHoldTime)
+	{
+		// the knife stays in the hand as long as the button is down
+		if (client->wbuttons & WBUTTON_ATTACK2)
+		{
+			client->ps.weaponstate = WEAPON_FIRING;
+			client->ps.weaponTime  = THROWKNIFE_HOLDTIME;
+			return;
+		}
+
+		client->throwKnifeHoldTime    = 0;
+		client->throwKnifeReleaseTime = level.time + THROWKNIFE_WINDUP;
+		client->throwKnifeNextTime    = level.time + THROWKNIFE_DELAY;
+		client->ps.weaponstate        = WEAPON_FIRING;
+		client->ps.weaponTime         = THROWKNIFE_ANIMTIME;
+
+		trap_SendServerCommand(ent - g_entities, "tknife 1");
+		return;
+	}
+
+	if (level.time < client->throwKnifeReleaseTime)
+	{
+		return;
+	}
+	client->throwKnifeReleaseTime = 0;
+
+	for (i = MAX_CLIENTS; i < level.num_entities; i++)
+	{
+		if (g_entities[i].inuse && g_entities[i].think == G_ThrowKnifeThink)
+		{
+			total++;
+			if (!oldest || g_entities[i].timestamp < oldest->timestamp)
+			{
+				oldest = &g_entities[i];
+			}
+		}
+	}
+
+	if (total >= THROWKNIFE_MAXWORLD)
+	{
+		G_FreeEntity(oldest);
+	}
+
+	client->throwingKnives--;
+	client->ps.powerups[PW_INVULNERABLE] = 0;
+	client->sess.aWeaponStats[WS_THROWKNIFE].atts++;
+
+	AngleVectors(client->ps.viewangles, fwd, rt, upv);
+	VectorCopy(client->ps.origin, start);
+	start[2] += client->ps.viewheight;
+
+	knife               = G_Spawn();
+	knife->classname    = "throwing_knife";
+	knife->s.eType      = ET_GENERAL;
+	knife->s.weapon     = WP_KNIFE;
+	knife->s.teamNum    = client->sess.sessionTeam;
+	knife->r.ownerNum   = ent->s.number;
+	knife->r.svFlags    = SVF_BROADCAST;
+	knife->s.modelindex = G_ModelIndex("models/multiplayer/knife/knife.md3");
+	knife->count        = KNIFE_FLYING;
+	VectorSet(knife->r.mins, -2, -2, -2);
+	VectorSet(knife->r.maxs, 2, 2, 2);
+
+	G_SetOrigin(knife, start);
+	knife->s.pos.trType = TR_GRAVITY;
+	knife->s.pos.trTime = level.time;
+	VectorScale(fwd, THROWKNIFE_SPEED, knife->s.pos.trDelta);
+	SnapVector(knife->s.pos.trDelta);
+
+	// tumble end over end
+	knife->s.apos.trType = TR_LINEAR;
+	knife->s.apos.trTime = level.time;
+	VectorCopy(client->ps.viewangles, knife->s.apos.trBase);
+	VectorSet(knife->s.apos.trDelta, 1440, 0, 0);
+
+	knife->timestamp = level.time + THROWKNIFE_LIFETIME;
+	knife->think     = G_ThrowKnifeThink;
+	knife->nextthink = level.time + 1;
+	trap_LinkEntity(knife);
+
+	G_Sound(ent, G_SoundIndex("sound/weapons/knife/knife_slash1.wav"));
+}
+
 /**
  * @brief Class-specific in multiplayer
  * @param[in] ent
@@ -630,7 +1022,7 @@ gentity_t *Weapon_Syringe(gentity_t *ent)
 	}
 
 	// with g_poison on, the medic syringe cures a poisoned, living teammate
-	if (g_poison.integer && traceEnt->health > 0 && traceEnt->client->ps.pm_type != PM_DEAD &&
+	if ((g_poison.integer || (g_throwKnifeEffects.integer & THROWKNIFE_POISON)) && traceEnt->health > 0 && traceEnt->client->ps.pm_type != PM_DEAD &&
 	    (traceEnt->client->ps.eFlags & EF_POISONED) &&
 	    traceEnt->client->sess.sessionTeam == ent->client->sess.sessionTeam)
 	{
