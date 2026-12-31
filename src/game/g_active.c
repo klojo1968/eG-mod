@@ -986,7 +986,8 @@ void G_PoisonPlayer(gentity_t *victim, gentity_t *attacker)
 	}
 
 	client           = victim->client;
-	client->poisoner = attacker ? attacker->s.number : -1;
+	client->poisoner  = attacker ? attacker->s.number : -1;
+	client->poisonMod = MOD_POISON;
 
 	if (client->ps.eFlags & EF_POISONED)
 	{
@@ -1102,7 +1103,7 @@ void G_PoisonThink(gentity_t *ent)
 		}
 	}
 
-	G_Damage(ent, attacker, attacker, NULL, NULL, damage, DAMAGE_NO_KNOCKBACK, MOD_POISON);
+	G_Damage(ent, attacker, attacker, NULL, NULL, damage, DAMAGE_NO_KNOCKBACK, (meansOfDeath_t)client->poisonMod);
 }
 
 
@@ -1866,6 +1867,12 @@ void ClientThink_real(gentity_t *ent)
 	client->latched_wbuttons = client->wbuttons & ~client->oldwbuttons;
 	//client->latched_wbuttons |= client->wbuttons & ~client->oldwbuttons;	// FIXME:? MP method
 
+	if (client->latched_wbuttons & WBUTTON_ATTACK2)
+	{
+		G_ThrowKnife(ent);
+	}
+	G_ThrowKnifeRelease(ent);
+
 	// Activate
 	// made it a latched event (occurs on keydown only)
 	if (client->latched_buttons & BUTTON_ACTIVATE)
@@ -2463,6 +2470,12 @@ void WolfReviveBbox(gentity_t *self)
 void ClientEndFrame(gentity_t *ent)
 {
 	int i, frames;
+
+	// for the HUD counter, set before spectators copy the followed player's state
+	if (ent->client->sess.sessionTeam != TEAM_SPECTATOR)
+	{
+		ent->client->ps.ammoclip[THROWKNIFE_HUD_SLOT] = g_throwingKnives.integer > 0 ? ent->client->throwingKnives + 1 : 0;
+	}
 
 	if (g_gamestate.integer == GS_PLAYING && level.match_pause == PAUSE_NONE)
 	{

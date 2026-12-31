@@ -107,6 +107,8 @@ extern vmCvar_t pmove_msec;
 
 extern vmCvar_t g_tripmines;
 extern vmCvar_t g_poisonmine;
+extern vmCvar_t g_throwingKnives;
+extern vmCvar_t g_throwKnifeEffects;
 extern vmCvar_t team_maxTripmines;
 extern vmCvar_t g_tripmineTimeout;
 extern vmCvar_t g_poison;

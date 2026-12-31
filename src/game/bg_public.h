@@ -1160,6 +1160,8 @@ typedef enum
 	MOD_POISON_BOMB, // Covert Ops poison bomb gas
 	MOD_M97, // Winchester M97 shotgun (Jaymod)
 	MOD_GOOMBA, // landing on a player's head (g_goomba)
+	MOD_THROWKNIFE, // thrown knife impact
+	MOD_THROWKNIFE_POISON, // poison ticks from a thrown knife
 	MOD_NUM_MODS
 
 } meansOfDeath_t;
@@ -1407,6 +1409,10 @@ extern weaponTable_t *GetWeaponTableData(int weaponIndex);
 /// transparent red/blue instead of white. The server cvar is in serverinfo so cgame can read it.
 #define G_MISC_COLOURED_MINES 16
 #define IS_VALID_MOD(mod) ((mod) >= MOD_UNKNOWN && (mod) < MOD_NUM_MODS)
+/// ps.ammoclip slot (unused by any weapon) holding the throwing knife count + 1, 0 = knives are off
+#define THROWKNIFE_HUD_SLOT WP_NONE
+
+#define IS_POISON_MOD(mod) ((mod) == MOD_POISON || (mod) == MOD_THROWKNIFE_POISON)
 
 /// the poison mine is a landmine variant: it is thrown, armed, counted and disarmed like a landmine
 #define IS_LANDMINE_WEAPON(weapon) ((weapon) == WP_LANDMINE || (weapon) == WP_POISON_MINE)
@@ -1922,6 +1928,7 @@ typedef enum extWeaponStats_e
 	WS_TRIPMINE,       ///< 28   -- Engineer tripmine 
 	WS_POISON_MINE,    ///< 29   -- Engineer poison mine (its gas kills are not counted as landmine kills)
 	WS_M97,            ///< 30   -- Winchester M97 shotgun (Jaymod)
+	WS_THROWKNIFE,     ///< 31   -- thrown knife (last free bit of the 32 bit stats mask)
 
 	WS_MAX
 } extWeaponStats_t;

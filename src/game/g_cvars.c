@@ -131,6 +131,8 @@ vmCvar_t g_m97Level;					// g_m97Level(0-4, 0 = all, 1 = level 1, 2 = level 2, 3
 vmCvar_t g_goomba;
 vmCvar_t g_goombaFlags;
 vmCvar_t g_playDead;
+vmCvar_t g_throwingKnives;
+vmCvar_t g_throwKnifeEffects;
 
 vmCvar_t g_classChange;
 
@@ -513,6 +515,8 @@ cvarTable_t gameCvarTable[] =
 	{ &g_goombaFlags,                     "g_goombaFlags",                     "25",                         0,                                               0, qfalse, qfalse },     // NitMod compatible: 1 enemies only, 2 no damage from hops, 4 no damage from hops on teammates, 8 no fall damage to the stomper, 16 instagib
 
   { &g_playDead,                        "g_playDead",                        "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // 1 = enable the /playdead command
+	{ &g_throwingKnives,                 "g_throwingKnives",                  "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // throwing knives per life, 0 = off. Hold +attack2 with a knife to aim, release to throw
+	{ &g_throwKnifeEffects,             "g_throwKnifeEffects",               "0",                          CVAR_SERVERINFO,                                 0, qfalse, qfalse },     // bitmask: 1 poison, 2 instant kill, 4 half of max health
 
 	{ &g_classChange,                     "g_classChange",                     "0",                          0,                                               0, qfalse, qfalse },     // 1 = press activate on a dead teammate to take their class (NitMod compatible)
 

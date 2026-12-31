@@ -1,4 +1,3 @@
-# Patch Samenvatting / Patch-Zusammenfassung / Patch Summary (`changes.patch` + `eg-mod-all-changes.patch` + `classchange-progress.patch` + `goomba-sound.patch`)
 
 ## 🇳🇱 Nederlands
 
@@ -58,7 +57,7 @@
 
 * **`n_preciseLandmineTrigger`:** Controleert op exacte bounding-box-overlap in plaats van afstand.
 
-#### H. Goomba Stomp (`MOD_GOOMBA`) *(bijgewerkt)*
+#### H. Goomba Stomp (`MOD_GOOMBA`)
 
 * **Doel:** Schade toebrengen door op het hoofd van een andere speler te landen (NitMod-compatibel).
 
@@ -102,7 +101,41 @@
 
 * **Werking:** In modus `2` toont de cursorhint `HINT_REVIVE` voor elke levende teamgenoot onder max health, wordt er altijd tot 100% genezen/gerevived (ongeacht Medic-level) en schaalt de verdiende XP mee met de herstelde health om XP-farming te voorkomen.
 
-#### L. Overige aanpassingen
+#### L. Play Dead (`/playdead` & `g_playDead`)
+
+* **Doel:** Spelers in staat stellen zich dood te houden op de grond en weer op te staan met hetzelfde commando.
+
+* **Werking:**
+
+  * Gebruikt de vrijgekomen flag `PMF_PLAYDEAD` (`8192`) in `bg_public.h`.
+
+  * Het commando `/playdead` (`Cmd_PlayDead_f`) schakelt de status aan/uit. Kan niet gebruikt worden in de lucht, in diep water, op een ladder, prone, in een tank, met een zwaar/mounted/scoped wapen, met een actieve granaat, tijdens pauze/freeze of bij opstaan.
+
+  * Terwijl `PMF_PLAYDEAD` actief is: wordt `EF_DEAD` gezet (`BG_PlayerStateToEntityState`), wordt de bounding box en viewheight verlaagd naar lijkhoogte (`PM_CheckDuck`), wordt alle invoer en camera-draaiing genegeerd (`PmoveSingle`, `PM_UpdateViewAngles`), wordt het first-person wapen verborgen (`CG_AddViewWeapon`) en koelen wapens alleen af (`PM_CoolWeapons`).
+
+  * Bij opstaan (`G_PlayDeadStop`) wordt `EF_DEAD` eerst verwijderd, wordt `ANIM_ET_REVIVE` afgespeeld en is de speler `2100 ms` (`PLAYDEAD_GETUP_TIME`) vergrendeld, net als na een echte revive. Als de speler onder water raakt of `g_playDead` wordt uitgezet, staat hij automatisch op. Bij echt overlijden wordt `PMF_PLAYDEAD` gewist.
+
+#### M. Werpmessen (`g_throwingKnives`, `g_throwKnifeEffects`, `MOD_THROWKNIFE`, `WS_THROWKNIFE`)
+
+* **Doel:** Toevoegen van werpbare messen met alternatief vuur (`+attack2` / `WBUTTON_ATTACK2`) terwijl je een mes (`WP_KNIFE` of `WP_KNIFE_KABAR`) vasthoudt.
+
+* **Werking & physics:**
+
+  * **Richten en loslaten:** `G_ThrowKnife()` houdt het mes klaar zolang `+attack2` wordt ingedrukt (`throwKnifeHoldTime`, `THROWKNIFE_HOLDTIME = 500 ms`) zonder te steken. Pas bij loslaten start `G_ThrowKnifeRelease()` een wind-up van `250 ms` (`THROWKNIFE_WINDUP`) en stuurt `"tknife 1"` naar de client voor de first-person animatie (`CG_ThrowKnifeOffset`, totale duur `550 ms`).
+
+  * **Annuleren:** Wapen wisselen, sterven, pauzeren of een camera gebruiken annuleert de worp, stuurt `"tknife 0"` en laat je het mes houden.
+
+  * Het mes wordt gespawnd met snelheid `1800` (`THROWKNIFE_SPEED`) en tuimelrotatie. Cooldown van `1000 ms` (`THROWKNIFE_DELAY`), vliegtijd `3000 ms` (`THROWKNIFE_LIFETIME`), max `64` messen in de wereld (`THROWKNIFE_MAXWORLD`).
+
+  * Een vliegend mes (`KNIFE_FLYING`) blijft bij muren steken (`KNIFE_RESTING`, `30000 ms` op te pakken). Na een treffer valt het onschadelijk (`KNIFE_FALLING`) op de grond. Bij opruimen/bewegen van de deur/ondergrond valt het mes naar beneden.
+
+  * **HUD-teller:** `ClientEndFrame` schrijft `throwingKnives + 1` in `ps.ammoclip[THROWKNIFE_HUD_SLOT]` (`WP_NONE`), zodat `CG_DrawAmmoCount` het resterende aantal werpmessen onder het mes-icoon toont.
+
+  * **Schade & effecten (`g_throwKnifeEffects`):** Standaard `35` schade (`THROWKNIFE_DAMAGE`). De bitmask-CVAR `g_throwKnifeEffects` vervangt de drie losse CVARs: bit `1` (`THROWKNIFE_POISON`) vergiftigt bij een echte treffer (`MOD_THROWKNIFE_POISON`, te genezen met de Medic-spuit), bit `2` (`THROWKNIFE_INSTANTKILL`) doodt direct (heeft voorrang op bit `4`), en bit `4` (`THROWKNIFE_HALFHP`) neemt de helft van de maximale health weg.
+
+  * **Bevoorrading & statistieken:** Volle spawn vult de voorraad bij (`g_throwingKnives`), revive niet. Ammo packs vullen ontbrekende werpmessen ook aan (`G_NeedsThrowingKnives` in `AddMagicAmmo` / `Touch_Item`). Toegevoegd als `WS_THROWKNIFE` (bit 31, laatste vrije bit in de 32-bits stats mask); `dwWeaponMask` gebruikt nu `1u << i`. Gif-ticks tellen niet mee als extra treffers of schoten.
+
+#### N. Overige aanpassingen
 
 * **Klassenbalans:** Medics (en Field Ops in `.bak`) krijgen zowel MP40 als Thompson toegewezen in `bg_classes.c`.
 
@@ -117,57 +150,58 @@
 | Bestand | Gewijzigde / toegevoegde functies & elementen | 
 | ----- | ----- | 
 | `src/cgame/cg_draw.c` | `CG_ScanForCrosshairEntity`, `CG_DrawCrosshairNames` (ondersteuning nieuwe wapens/mijnen) | 
-| `src/cgame/cg_draw_hud.c` | `CG_PlayerAmmoValue` (`IS_LANDMINE_WEAPON`, `WP_TRIPMINE` teamlimiet) | 
+| `src/cgame/cg_draw_hud.c` | `CG_PlayerAmmoValue` (`IS_LANDMINE_WEAPON`, `WP_TRIPMINE` teamlimiet), `CG_DrawAmmoCount` (`THROWKNIFE_HUD_SLOT`) | 
 | `src/cgame/cg_edv.c` | `CG_EDV_WeaponCam` (`WP_POISON_BOMB` toegevoegd) | 
 | `src/cgame/cg_effects.c` | `CG_SpawnSmokeSprite` (groene gifgas-sprites) | 
 | `src/cgame/cg_ents.c` | `CG_SpottedMineShader` (nieuw), `CG_Tripmine` (nieuw), `CG_Missile` | 
 | `src/cgame/cg_event.c` | `CG_EntityEvent` (`EV_M97_PUMP`), `CG_GetObituaryIcon` (`MOD_GOOMBA`) | 
-| `src/cgame/cg_local.h` | `barrelType_t`, `weaponInfo_t`, `cg_t`, `cgs_t`, `MAX_WEAPS_IN_BANK_MP` | 
+| `src/cgame/cg_local.h` | `barrelType_t`, `weaponInfo_t`, `cg_t` (`throwKnifeTime`), `cgs_t`, `MAX_WEAPS_IN_BANK_MP` | 
 | `src/cgame/cg_main.c` | `CG_RegisterGraphics` (`shotgunBrassModel`, `poisonedShader`) | 
 | `src/cgame/cg_players.c` | `CG_PlayerSprites` (`EF_POISONED` icoon) | 
-| `src/cgame/cg_servercmds.c` | `CG_ParseServerinfo`, `CG_TeamRestrictionsChanged` | 
+| `src/cgame/cg_servercmds.c` | `CG_ParseServerinfo`, `CG_TeamRestrictionsChanged`, `CG_parseWeaponStatsGS_cmd` & `CG_parseWeaponStats_cmd` (`1u << i`), `CG_ServerCommand` (`tknife 1`/`0`) | 
 | `src/cgame/cg_shoutcastoverlay.c` | `CG_ShoutcastPlayerAmmoValue` | 
 | `src/cgame/cg_view.c` | `CG_DemoRewindFixEffects` | 
 | `src/cgame/cg_weapon_io.c` | `CG_ParseWeaponConfig`, `CG_RW_ParseClient` (`scaleFirstPerson`) | 
-| `src/cgame/cg_weapons.c` | `weapBanksMultiPlayer`, `CG_MachineGunEjectBrass`, `CG_PyroSmokeTrail`, `CG_GrenadeTrail`, `CG_DefaultAnimFrameForWeapon`, `CG_AddPlayerWeapon`, `CG_AddViewWeapon`, `CG_WeaponBank_f`, `CG_OutOfAmmoChange` | 
+| `src/cgame/cg_weapons.c` | `weapBanksMultiPlayer`, `CG_MachineGunEjectBrass`, `CG_PyroSmokeTrail`, `CG_GrenadeTrail`, `CG_DefaultAnimFrameForWeapon`, `CG_AddPlayerWeapon`, `CG_ThrowKnifeOffset` (nieuw), `CG_AddViewWeapon` (verbergt wapen bij `PMF_PLAYDEAD`), `CG_WeaponBank_f`, `CG_OutOfAmmoChange` | 
 | `src/game/bg_animation.c` | `animEventTypesStr` (`RELOAD_SG_*`, `RELOADPRONE_SG_*`) | 
 | `src/game/bg_classes.c` | `bg_playerClasses` (nieuwe wapens voor Engineer, Covert Ops, Medic) | 
-| `src/game/bg_misc.c` | `weaponTable`, `modTable` (o.a. `MOD_GOOMBA`), `bg_itemlist`, `eventnames`, `aWeaponInfo` | 
-| `src/game/bg_pmove.c` | `PM_CheckDoubleJump` (nieuw), `PM_CheckProne`, `PM_AirMove`, `PM_GroundTrace`, `PM_BeginWeaponReload`, `PM_ReloadClip`, `PM_BeginM97Reload` (nieuw), `PM_M97Reload` (nieuw), `PM_FinishWeaponReload`, `PM_CheckForReload`, `PM_Weapon` | 
-| `src/game/bg_public.h` | Flags (`PMF_DOUBLEJUMPING`, `EF_POISONED`, `G_MISC_COLOURED_MINES`), enums (`WP_*`, `MOD_*` incl. `MOD_GOOMBA`, `EV_*`, `WS_*`, `ITEM_*`, `ANIM_ET_*`), macro's (`IS_LANDMINE_*`), M97/Tripmine defines | 
-| `src/game/g_active.c` | `G_M97Allowed`, `G_PoisonSyringeAllowed`, `G_PoisonPlayer`, `G_CurePoison`, `G_PoisonCuredBy`, `G_PoisonThink`, `G_Goomba` (incl. `G_Sound` bij schade), `G_FallDamage`, `ClientThink_real` | 
-| `src/game/g_client.c` | `CopyToBodyQue` (`classStolen`, `classProgress`/`classProgressTime` reset, stripped lijkstatus), `AddWeaponToPlayer`, `SetWolfSpawnWeapons`, `ClientSpawn` (`classStolen`, `classProgress`/`classProgressTime` reset), `ClientDisconnect` | 
-| `src/game/g_cmds.c` | `Cmd_Poison_f` (nieuw), `Cmd_Kill_f`, `SetTeam`, `G_CanStealClass` (nieuw), `Do_ClassStealing` (met voortgang, `EV_DISGUISE_SOUND` en stripped lijkstatus), `Cmd_Activate2_f` (voert `Do_ClassStealing` uit terwijl activate wordt vastgehouden) | 
-| `src/game/g_cmds_ext.c` | `aCommandInfo` (`poison`), `cQualifyingShots` | 
-| `src/game/g_combat.c` | `G_CheckComplaint`, `player_die`, `G_DamageExt` (o.a. `g_scopedHeadshotKill`), `G_RadiusDamage`, `etpro_RadiusDamage` | 
+| `src/game/bg_misc.c` | `weaponTable`, `modTable` (o.a. `MOD_GOOMBA`, `MOD_THROWKNIFE`, `MOD_THROWKNIFE_POISON`), `bg_itemlist`, `eventnames`, `aWeaponInfo` (`WS_THROWKNIFE`), `BG_PlayerStateToEntityState` (`PMF_PLAYDEAD`) | 
+| `src/game/bg_pmove.c` | `PM_CheckDoubleJump` (nieuw), `PM_CheckProne`, `PM_CheckDuck` (`PMF_PLAYDEAD`), `PM_AirMove`, `PM_GroundTrace`, `PM_BeginWeaponReload`, `PM_ReloadClip`, `PM_BeginM97Reload` (nieuw), `PM_M97Reload` (nieuw), `PM_FinishWeaponReload`, `PM_CheckForReload`, `PM_UpdateViewAngles` (`PMF_PLAYDEAD`), `PmoveSingle` (`PMF_PLAYDEAD`), `PM_Weapon` | 
+| `src/game/bg_public.h` | Flags (`PMF_DOUBLEJUMPING`, `PMF_PLAYDEAD`, `EF_POISONED`, `G_MISC_COLOURED_MINES`), enums (`WP_*`, `MOD_*` incl. `MOD_GOOMBA`, `MOD_THROWKNIFE*`, `EV_*`, `WS_*` incl. `WS_THROWKNIFE`, `ITEM_*`, `ANIM_ET_*`), macro's (`IS_LANDMINE_*`, `IS_POISON_MOD`, `THROWKNIFE_HUD_SLOT`), M97/Tripmine defines | 
+| `src/game/g_active.c` | `SpectatorThink` (`PMF_PLAYDEAD`), `G_M97Allowed`, `G_PoisonSyringeAllowed`, `G_PoisonPlayer` (`poisonMod`), `G_CurePoison`, `G_PoisonCuredBy`, `G_PoisonThink` (`poisonMod`), `G_Goomba` (incl. `G_Sound` bij schade), `G_FallDamage`, `ClientThink_real` (`G_ThrowKnife`, `G_ThrowKnifeRelease`), `ClientEndFrame` (`THROWKNIFE_HUD_SLOT`) | 
+| `src/game/g_client.c` | `CopyToBodyQue` (`classStolen`, `classProgress`/`classProgressTime` reset, stripped lijkstatus), `AddWeaponToPlayer`, `SetWolfSpawnWeapons`, `ClientSpawn` (`classStolen`, `classProgress`/`classProgressTime`, `throwingKnives`, `throwKnifeHoldTime`), `ClientDisconnect` | 
+| `src/game/g_cmds.c` | `Cmd_Poison_f` (nieuw), `G_PlayDeadStop` (nieuw), `Cmd_PlayDead_f` (nieuw), `Cmd_Kill_f`, `SetTeam`, `G_CanStealClass` (nieuw), `Do_ClassStealing`, `Cmd_Activate2_f` | 
+| `src/game/g_cmds_ext.c` | `aCommandInfo` (`poison`, `playdead`), `cQualifyingShots` (`WS_THROWKNIFE`) | 
+| `src/game/g_combat.c` | `G_CheckComplaint`, `player_die` (wist `PMF_PLAYDEAD`), `G_DamageExt` (`g_scopedHeadshotKill`, `g_throwKnifeEffects`, `IS_POISON_MOD`), `G_RadiusDamage`, `etpro_RadiusDamage` | 
 | `src/game/g_cvars.c` / `.h` | Nieuwe CVARs en `G_UpdateCvars` (`w6`) | 
-| `src/game/g_items.c` | `Pickup_Health` (gif genezen) | 
-| `src/game/g_local.h` | Flags (`TKFL_*`, `FF_*`, `WPF_*`, `DMGW_*`, `POISON_*`, `GOOMBA_*`), `GOOMBA_SOUND` macro, velden in `gentity_s` (`classStolen`, `classProgress`, `classProgressTime`) en `gclient_s`, declaratie `G_CanStealClass` | 
-| `src/game/g_lua.c` | `registerWeaponConstants`, `registerModConstants` (incl. `MOD_GOOMBA`) | 
-| `src/game/g_main.c` | `G_SnapshotCallbackExt`, `G_CheckForCursorHints` (`g_syringeHealing == 2`, `HINT_UNIFORM` voortgangsbalk voor class stealing), `G_InitGame` (`G_SoundIndex(GOOMBA_SOUND)`), `G_RunEntity`, `G_RunFrame` | 
+| `src/game/g_items.c` | `AddMagicAmmo` (`G_NeedsThrowingKnives`), `Pickup_Health` (gif genezen), `Touch_Item` (werpmessen aanvullen via ammo packs) | 
+| `src/game/g_local.h` | Flags (`TKFL_*`, `FF_*`, `WPF_*`, `DMGW_*`, `POISON_*`, `GOOMBA_*`, `THROWKNIFE_*`), `GOOMBA_SOUND` macro, velden in `gentity_s` en `gclient_s` (`poisonMod`, `throwingKnives`, `throwKnife*`), declaraties (`G_CanStealClass`, `Cmd_PlayDead_f`, `G_PlayDeadStop`, `G_ThrowKnife*`, `G_NeedsThrowingKnives`) | 
+| `src/game/g_lua.c` | `registerWeaponConstants`, `registerModConstants` (incl. `MOD_GOOMBA`, `MOD_THROWKNIFE`, `MOD_THROWKNIFE_POISON`) | 
+| `src/game/g_main.c` | `G_SnapshotCallbackExt`, `G_CheckForCursorHints`, `G_InitGame` (`G_SoundIndex(GOOMBA_SOUND)`), `G_RunEntity`, `G_RunFrame` | 
+| `src/game/g_match.c` | `G_addStats` (uitzondering `MOD_THROWKNIFE_POISON`), `G_createStats` (`1u << i`) | 
 | `src/game/g_misc.c` | `G_TempTraceRealHitBox` | 
 | `src/game/g_missile.c` | `G_ExplodeMissile`, `G_RunMissile`, `G_BurnTarget`, `G_CountTeamLandmines`, `G_SweepForLandmines`, `G_ExplodeMines`, `LandMineTrigger`, `G_PoisonMineGasThink` (nieuw), `sEntWillTriggerMine`, `G_LandmineThink`, `G_CountTeamTripmines`, `G_RemoveTripmines`, `G_TripmineBeamInSmoke`, `G_TripmineThink`, `G_TripmineExpire`, `G_TripmineDie`, `G_TripminePrime` | 
 | `src/game/g_mover.c` | `G_MoverPush`, `func_constructible_explode` | 
 | `src/game/g_script.c` | `SP_script_multiplayer` (tripmine-teller in `gameManager`) | 
-| `src/game/g_stats.c` | `G_UpgradeSkill` (vrijgeven van Poison Syringe en M97), `G_AddKillSkillPoints` (`skillType < SK_NUM_SKILLS` check) | 
+| `src/game/g_stats.c` | `G_UpgradeSkill`, `G_AddKillSkillPoints` (`skillType < SK_NUM_SKILLS` check) | 
 | `src/game/g_team.c` | `G_shuffleTeamsXP`, `G_shuffleTeamsSR` | 
 | `src/game/g_teammapdata.c` | `G_CheckSpottedLandMines`, `G_UpdateTeamMapData` | 
 | `src/game/g_trigger.c` | `heal_touch` (gif genezen bij health cabinet) | 
 | `src/game/g_utils.c` | `G_SetEntState`, `G_GetTeamFromEntity` | 
 | `src/game/g_vote.c` | `G_FriendlyFire_v` (behoudt mijn-bits bij vote) | 
-| `src/game/g_weapon.c` | `ReviveEntity` (`g_syringeHealing == 2`), `G_TrySyringeHeal` (modus `2` & XP-schaling), `Weapon_PoisonSyringe` (nieuw), `Weapon_Syringe`, `HandleEntsThatBlockConstructible`, `G_RecoverLandmine`, `G_ArmLandmine`, `G_DisarmLandmine`, `G_TripmineRefundCharge`, `weapon_tripmine_fire`, `G_ArmTripmine`, `G_DisarmTripmine` (nieuw), `Weapon_Engineer`, `weapon_checkAirStrike`, `weapon_poisonBombExplode` (nieuw), `Weapon_M97` (nieuw), `weapon_grenadelauncher_fire`, `weapFireTable` | 
+| `src/game/g_weapon.c` | `G_ThrowKnifeFall`, `G_ThrowKnifeRest`, `G_ThrowKnifePickup`, `G_ThrowKnifeThink`, `G_NeedsThrowingKnives`, `G_CanThrowKnife`, `G_ThrowKnife`, `G_ThrowKnifeRelease` (nieuw), `ReviveEntity`, `G_TrySyringeHeal`, `Weapon_PoisonSyringe` (nieuw), `Weapon_Syringe` (`THROWKNIFE_POISON`), `HandleEntsThatBlockConstructible`, `G_RecoverLandmine`, `G_ArmLandmine`, `G_DisarmLandmine`, `G_TripmineRefundCharge`, `weapon_tripmine_fire`, `G_ArmTripmine`, `G_DisarmTripmine` (nieuw), `Weapon_Engineer`, `weapon_checkAirStrike`, `weapon_poisonBombExplode` (nieuw), `Weapon_M97` (nieuw), `weapon_grenadelauncher_fire`, `weapFireTable` | 
 | `src/qcommon/i18n.c` | `I18N_RefreshLanguage` (`legacy_eg`) | 
 | `src/qcommon/net_ip.c` | `NET_SetMulticast6` (uitlijning waarschuwing) | 
 | `src/qcommon/q_shared.h` | Witregel in `entityState_s` | 
 | `src/server/sv_net_chan.c` | `SV_Netchan_Transmit` (uitlijning waarschuwing) | 
-| `src/tvgame/tvg_lua.c` | `TVG_RegisterWeaponConstants`, `TVG_RegisterModConstants` (incl. `MOD_GOOMBA`) | 
+| `src/tvgame/tvg_lua.c` | `TVG_RegisterWeaponConstants`, `TVG_RegisterModConstants` | 
 | `src/ui/ui_main.c` | `UI_LoadMenus` (defines verwijderd) | 
 
 ### 3. Toegevoegde en gewijzigde CVARs
 
 | CVAR | Standaard | Flags | Beschrijving | 
 | ----- | ----- | ----- | ----- | 
-| `g_tripmines` | `"1"` | `CVAR_SERVERINFO | CVAR_LATCH` | `0` = uit, `1` = Engineers spawnen met een tripmine. | 
+| `g_tripmines` | `"1"` | `CVAR_SERVERINFO \| CVAR_LATCH` | | 
 | `g_tripmineTimeout` | `"1"` | `0` | `1` = verwijder tripmines van een speler bij disconnect of teamwissel. | 
 | `g_tripmineArmTime` | `"3000"` | `0` | Tijd (ms) tussen het wapenen van een tripmine en het activeren van de laser (min. 250). | 
 | `team_maxTripmines` | `"5"` | `0` | Maximaal aantal gewapende tripmines per team. | 
@@ -186,11 +220,12 @@
 | `g_misc` *(gewijzigd)* | `"0"` | `CVAR_SERVERINFO` | Nu `CVAR_SERVERINFO` zodat cgame bit `16` (gekleurde vijandelijke mijnen) kan lezen. | 
 | `g_goomba` | `"0"` | `0` | Schade door op een speler te landen (`0` = uit, NitMod-compatibel). | 
 | `g_goombaFlags` | `"25"` | `0` | Bitflags: `1` alleen vijanden, `2` geen schade door hops, `4` geen hop-schade op teamgenoten, `8` geen valschade voor de stomper, `16` instagib. | 
+| `g_playDead` | `"0"` | `CVAR_SERVERINFO` | `1` = `/playdead` aan (nogmaals typen om op te staan). | 
+| `g_throwingKnives` *(bijgewerkt)* | `"0"` | `CVAR_SERVERINFO` | Aantal werpmessen per leven (`0` = uit). Houd `+attack2` vast met een mes om te richten, laat los om te gooien. | 
+| `g_throwKnifeEffects` *(nieuw)* | `"0"` | `CVAR_SERVERINFO` | Bitmask voor werpms-effecten (vervangt de 3 losse CVARs): `1` gif (`MOD_THROWKNIFE_POISON`), `2` directe kill (heeft voorrang op `4`), `4` helft van max health. | 
 | `g_classChange` | `"0"` | `0` | `1` = houd activate vast bij een dode teamgenoot om zijn klasse over te nemen (NitMod-compatibel). | 
 | `g_scopedHeadshotKill` | `"0"` | `CVAR_ARCHIVE` | Scoped rifle headshot op vijand: `1` = directe kill (revivebaar), `2` = direct naar limbo. | 
 | `g_syringeHealing` *(uitgebreid)* | `"0"` | `CVAR_ARCHIVE` | Spuit op levende teamgenoten: `1` = bij 25% HP of minder, `2` = elke gewonde teamgenoot naar 100% HP (revivet ook op 100%). | 
-
----
 
 ## 🇩🇪 Deutsch
 
@@ -250,7 +285,7 @@
 
 * **`n_preciseLandmineTrigger`:** Prüft exakte Bounding-Box-Überschneidung statt der Distanz.
 
-#### H. Goomba Stomp (`MOD_GOOMBA`) *(aktualisiert)*
+#### H. Goomba Stomp (`MOD_GOOMBA`)
 
 * **Ziel:** Schaden durch Landen auf dem Kopf eines anderen Spielers (NitMod-kompatibel).
 
@@ -294,7 +329,23 @@
 
 * **Funktion:** In Modus `2` erscheint `HINT_REVIVE` für jeden lebenden Teamkameraden unter voller Gesundheit, es wird immer auf 100% geheilt/wiederbelebt und die XP skalieren mit der geheilten Gesundheit.
 
-#### L. Sonstige Änderungen
+#### L. Play Dead (`/playdead` & `g_playDead`)
+
+* **Ziel:** Spielern ermöglichen, sich totzustellen und mit demselben Befehl wieder aufzustehen.
+
+* **Funktion:** Nutzt Flag `PMF_PLAYDEAD` (`8192`). Das Kommando `/playdead` (`Cmd_PlayDead_f`) schaltet den Zustand um. Während `PMF_PLAYDEAD` aktiv ist, wird `EF_DEAD` gesetzt, Hitbox/Augenhöhe werden auf Leichenhöhe reduziert (`PM_CheckDuck`), Eingaben und Blickwinkel werden ignoriert (`PmoveSingle`, `PM_UpdateViewAngles`) und die Egoperspektiv-Waffe wird ausgeblendet (`CG_AddViewWeapon`). Beim Aufstehen (`G_PlayDeadStop`) läuft `ANIM_ET_REVIVE` mit `2100 ms` Sperrzeit (`PLAYDEAD_GETUP_TIME`).
+
+#### M. Wurfmesser (`g_throwingKnives`, `g_throwKnifeEffects`, `MOD_THROWKNIFE`, `WS_THROWKNIFE`) 
+
+* **Ziel:** Hinzufügen von Wurfmessern über `+attack2` (`WBUTTON_ATTACK2`) mit gehaltenem Messer (`WP_KNIFE` / `WP_KNIFE_KABAR`).
+
+* **Funktion:** `G_ThrowKnife()` hält das Messer zum Zielen bereit, solange `+attack2` gedrückt ist (`throwKnifeHoldTime`, `THROWKNIFE_HOLDTIME = 500 ms`). Erst beim Loslassen startet `G_ThrowKnifeRelease()` die `250 ms`-Ausholphase (`THROWKNIFE_WINDUP`) und sendet `"tknife 1"` an den Client (`CG_ThrowKnifeOffset`, `550 ms`). Waffenwechsel, Tod, Pause usw. brechen den Wurf ab (`"tknife 0"`), das Messer bleibt erhalten.
+
+* **HUD-Anzeige:** `ClientEndFrame` speichert `throwingKnives + 1` in `ps.ammoclip[THROWKNIFE_HUD_SLOT]` (`WP_NONE`); `CG_DrawAmmoCount` zeigt die verbleibenden Wurfmesser unter dem Waffen-Icon an.
+
+* **Schaden, Effekte & Munition:** Standard `35` Schaden. Die neue Bitmask-CVAR `g_throwKnifeEffects` ersetzt die drei einzelnen CVARs: Bit `1` Gift (`MOD_THROWKNIFE_POISON`), Bit `2` sofortiger Kill (überschreibt Bit `4`), Bit `4` halbe maximale Gesundheit. Volle Spawns und Ammo Packs füllen fehlende Wurfmesser wieder auf (`G_NeedsThrowingKnives`). Als `WS_THROWKNIFE` (Bit 31) in der Statistik integriert (`1u << i`).
+
+#### N. Sonstige Änderungen
 
 * **Klassen-Balance:** Medics (und Field Ops in `.bak`) erhalten sowohl MP40 als auch Thompson in `bg_classes.c`.
 
@@ -310,7 +361,7 @@
 
 * **Client-Game (`src/cgame/`):** `cg_draw.c`, `cg_draw_hud.c`, `cg_edv.c`, `cg_effects.c`, `cg_ents.c`, `cg_event.c`, `cg_local.h`, `cg_main.c`, `cg_players.c`, `cg_servercmds.c`, `cg_shoutcastoverlay.c`, `cg_view.c`, `cg_weapon_io.c`, `cg_weapons.c`
 
-* **Game / Shared (`src/game/`):** `bg_animation.c`, `bg_classes.c`, `bg_misc.c`, `bg_pmove.c`, `bg_public.h`, `g_active.c`, `g_client.c`, `g_cmds.c`, `g_cmds_ext.c`, `g_combat.c`, `g_cvars.c`, `g_cvars.h`, `g_items.c`, `g_local.h`, `g_lua.c`, `g_main.c`, `g_misc.c`, `g_missile.c`, `g_mover.c`, `g_script.c`, `g_stats.c`, `g_team.c`, `g_teammapdata.c`, `g_trigger.c`, `g_utils.c`, `g_vote.c`, `g_weapon.c`
+* **Game / Shared (`src/game/`):** `bg_animation.c`, `bg_classes.c`, `bg_misc.c`, `bg_pmove.c`, `bg_public.h`, `g_active.c`, `g_client.c`, `g_cmds.c`, `g_cmds_ext.c`, `g_combat.c`, `g_cvars.c`, `g_cvars.h`, `g_items.c`, `g_local.h`, `g_lua.c`, `g_main.c`, `g_match.c`, `g_misc.c`, `g_missile.c`, `g_mover.c`, `g_script.c`, `g_stats.c`, `g_team.c`, `g_teammapdata.c`, `g_trigger.c`, `g_utils.c`, `g_vote.c`, `g_weapon.c`
 
 * **Engine / TVGame / UI:** `src/qcommon/i18n.c`, `src/qcommon/net_ip.c`, `src/qcommon/q_shared.h`, `src/server/sv_net_chan.c`, `src/tvgame/tvg_lua.c`, `src/ui/ui_main.c`
 
@@ -318,7 +369,7 @@
 
 | CVAR | Standard | Flags | Beschreibung | 
 | ----- | ----- | ----- | ----- | 
-| `g_tripmines` | `"1"` | `CVAR_SERVERINFO | CVAR_LATCH` | `0` = aus, `1` = Engineers spawnen mit einer Tripmine. | 
+| `g_tripmines` | `"1"` | `CVAR_SERVERINFO \| CVAR_LATCH` | | 
 | `g_tripmineTimeout` | `"1"` | `0` | `1` = entfernt Tripmines eines Spielers bei Disconnect oder Teamwechsel. | 
 | `g_tripmineArmTime` | `"3000"` | `0` | Zeit (ms) zwischen Scharfschalten und Aktivierung des Lasers (min. 250). | 
 | `team_maxTripmines` | `"5"` | `0` | Maximale Anzahl scharfgeschalteter Tripmines pro Team. | 
@@ -337,11 +388,12 @@
 | `g_misc` *(geändert)* | `"0"` | `CVAR_SERVERINFO` | Nun `CVAR_SERVERINFO`, damit cgame Bit `16` (farbige gegnerische Minen) lesen kann. | 
 | `g_goomba` | `"0"` | `0` | Schaden durch Landen auf einem Spieler (`0` = aus, NitMod-kompatibel). | 
 | `g_goombaFlags` | `"25"` | `0` | Bitflags: `1` nur Gegner, `2` kein Schaden durch Hops, `4` kein Hop-Schaden bei Teamkameraden, `8` kein Fallschaden für den Stomper, `16` Instagib. | 
+| `g_playDead` | `"0"` | `CVAR_SERVERINFO` | `1` = `/playdead` an (erneut eingeben zum Aufstehen). | 
+| `g_throwingKnives` *(aktualisiert)* | `"0"` | `CVAR_SERVERINFO` | Wurfmesser pro Leben (`0` = aus). `+attack2` mit Messer gedrückt halten zum Zielen, loslassen zum Werfen. | 
+| `g_throwKnifeEffects` *(neu)* | `"0"` | `CVAR_SERVERINFO` | Bitmask (ersetzt die 3 einzelnen CVARs): `1` Gift (`MOD_THROWKNIFE_POISON`), `2` sofortiger Kill (überschreibt `4`), `4` halbe maximale Gesundheit. | 
 | `g_classChange` | `"0"` | `0` | `1` = Activate bei einem toten Teamkameraden gedrückt halten, um dessen Klasse zu übernehmen (NitMod-kompatibel). | 
 | `g_scopedHeadshotKill` | `"0"` | `CVAR_ARCHIVE` | Kopfschuss mit Zielfernrohrgewehr am Gegner: `1` = sofortiger Kill (wiederbelebbar), `2` = direkt ins Limbo. | 
 | `g_syringeHealing` *(erweitert)* | `"0"` | `CVAR_ARCHIVE` | Spritze an lebenden Teamkameraden: `1` = bei 25% HP oder weniger, `2` = jeder verletzte Teamkamerad auf 100% HP (belebt auch mit 100% wieder). | 
-
----
 
 ## 🇬🇧 English
 
@@ -401,7 +453,7 @@
 
 * **`n_preciseLandmineTrigger`:** Checks exact bounding-box overlap instead of distance.
 
-#### H. Goomba Stomp (`MOD_GOOMBA`) *(updated)*
+#### H. Goomba Stomp (`MOD_GOOMBA`)
 
 * **Goal:** Deal damage by landing on another player's head (NitMod-compatible).
 
@@ -445,7 +497,23 @@
 
 * **How it works:** In mode `2`, the cursor hint shows `HINT_REVIVE` for any living teammate below max health, always heals/revives to 100% (regardless of Medic level), and scales earned XP with the amount of health restored to prevent XP farming.
 
-#### L. Miscellaneous Changes
+#### L. Play Dead (`/playdead` & `g_playDead`)
+
+* **Goal:** Allow living players to lie down on the ground pretending to be dead and stand back up with the same command.
+
+* **How it works:** Uses the freed `PMF_PLAYDEAD` flag (`8192`) in `bg_public.h`. The `/playdead` command (`Cmd_PlayDead_f`) toggles the state. While active, `EF_DEAD` is set (`BG_PlayerStateToEntityState`), bounding box and viewheight drop to corpse height (`PM_CheckDuck`), all input and view-angle changes are ignored (`PmoveSingle`, `PM_UpdateViewAngles`), and the first-person weapon is hidden (`CG_AddViewWeapon`). Standing up (`G_PlayDeadStop`) clears `EF_DEAD`, plays `ANIM_ET_REVIVE`, and locks the player for `2100 ms` (`PLAYDEAD_GETUP_TIME`).
+
+#### M. Throwing Knives (`g_throwingKnives`, `g_throwKnifeEffects`, `MOD_THROWKNIFE`, `WS_THROWKNIFE`) 
+
+* **Goal:** Add throwable knives triggered with `+attack2` (`WBUTTON_ATTACK2`) while holding a knife (`WP_KNIFE` or `WP_KNIFE_KABAR`).
+
+* **How it works:** `G_ThrowKnife()` holds the knife ready while `+attack2` is held (`throwKnifeHoldTime`, `THROWKNIFE_HOLDTIME = 500 ms`) without stabbing. Releasing the button triggers `G_ThrowKnifeRelease()`, starting a `250 ms` wind-up (`THROWKNIFE_WINDUP`) and sending `"tknife 1"` to the client for the first-person animation (`CG_ThrowKnifeOffset`, `550 ms`). Switching weapon, dying, pausing, or viewing a camera cancels the throw, sends `"tknife 0"`, and keeps the knife.
+
+* **HUD counter:** `ClientEndFrame` stores `throwingKnives + 1` in `ps.ammoclip[THROWKNIFE_HUD_SLOT]` (`WP_NONE`), allowing `CG_DrawAmmoCount` to display the remaining throwing knives under the knife icon.
+
+* **Damage, effects & ammo:** Default `35` damage. The consolidated bitmask CVAR `g_throwKnifeEffects` replaces the three separate CVARs: bit `1` (`THROWKNIFE_POISON`) poisons on real hits (`MOD_THROWKNIFE_POISON`, curable by Medic syringe), bit `2` (`THROWKNIFE_INSTANTKILL`) kills outright (overrides bit `4`), and bit `4` (`THROWKNIFE_HALFHP`) removes half of max health. Full spawns and ammo packs restock missing knives (`G_NeedsThrowingKnives`). Tracked as `WS_THROWKNIFE` (bit 31, the last free bit of the 32-bit stats mask; `1u << i`).
+
+#### N. Miscellaneous Changes
 
 * **Class balance:** Medics (and Field Ops in `.bak`) are assigned both MP40 and Thompson in `bg_classes.c`.
 
@@ -461,7 +529,7 @@
 
 * **Client-Game (`src/cgame/`):** `cg_draw.c`, `cg_draw_hud.c`, `cg_edv.c`, `cg_effects.c`, `cg_ents.c`, `cg_event.c`, `cg_local.h`, `cg_main.c`, `cg_players.c`, `cg_servercmds.c`, `cg_shoutcastoverlay.c`, `cg_view.c`, `cg_weapon_io.c`, `cg_weapons.c`
 
-* **Game / Shared (`src/game/`):** `bg_animation.c`, `bg_classes.c`, `bg_misc.c`, `bg_pmove.c`, `bg_public.h`, `g_active.c`, `g_client.c`, `g_cmds.c`, `g_cmds_ext.c`, `g_combat.c`, `g_cvars.c`, `g_cvars.h`, `g_items.c`, `g_local.h`, `g_lua.c`, `g_main.c`, `g_misc.c`, `g_missile.c`, `g_mover.c`, `g_script.c`, `g_stats.c`, `g_team.c`, `g_teammapdata.c`, `g_trigger.c`, `g_utils.c`, `g_vote.c`, `g_weapon.c`
+* **Game / Shared (`src/game/`):** `bg_animation.c`, `bg_classes.c`, `bg_misc.c`, `bg_pmove.c`, `bg_public.h`, `g_active.c`, `g_client.c`, `g_cmds.c`, `g_cmds_ext.c`, `g_combat.c`, `g_cvars.c`, `g_cvars.h`, `g_items.c`, `g_local.h`, `g_lua.c`, `g_main.c`, `g_match.c`, `g_misc.c`, `g_missile.c`, `g_mover.c`, `g_script.c`, `g_stats.c`, `g_team.c`, `g_teammapdata.c`, `g_trigger.c`, `g_utils.c`, `g_vote.c`, `g_weapon.c`
 
 * **Engine / TVGame / UI:** `src/qcommon/i18n.c`, `src/qcommon/net_ip.c`, `src/qcommon/q_shared.h`, `src/server/sv_net_chan.c`, `src/tvgame/tvg_lua.c`, `src/ui/ui_main.c`
 
@@ -469,7 +537,7 @@
 
 | CVAR | Default | Flags | Description | 
 | ----- | ----- | ----- | ----- | 
-| `g_tripmines` | `"1"` | `CVAR_SERVERINFO | CVAR_LATCH` | `0` = off, `1` = Engineers spawn with a tripmine. | 
+| `g_tripmines` | `"1"` | `CVAR_SERVERINFO \| CVAR_LATCH` | | 
 | `g_tripmineTimeout` | `"1"` | `0` | `1` = remove a player's tripmines on disconnect or team switch. | 
 | `g_tripmineArmTime` | `"3000"` | `0` | Time (ms) between arming a tripmine and activating the laser (min. 250). | 
 | `team_maxTripmines` | `"5"` | `0` | Maximum number of armed tripmines per team. | 
@@ -488,6 +556,9 @@
 | `g_misc` *(modified)* | `"0"` | `CVAR_SERVERINFO` | Now `CVAR_SERVERINFO` so cgame can read bit `16` (coloured enemy mines). | 
 | `g_goomba` | `"0"` | `0` | Damage dealt by landing on a player (`0` = off, NitMod-compatible). | 
 | `g_goombaFlags` | `"25"` | `0` | Bitflags: `1` enemies only, `2` no damage from hops, `4` no hop damage on teammates, `8` no fall damage for the stomper, `16` instagib. | 
+| `g_playDead` | `"0"` | `CVAR_SERVERINFO` | `1` = enable `/playdead` (type again to stand up). | 
+| `g_throwingKnives` *(updated)* | `"0"` | `CVAR_SERVERINFO` | Throwing knives per life (`0` = off). Hold `+attack2` with a knife to aim, release to throw. | 
+| `g_throwKnifeEffects` *(new)* | `"0"` | `CVAR_SERVERINFO` | Bitmask (replaces the 3 separate CVARs): `1` poison (`MOD_THROWKNIFE_POISON`), `2` instant kill (overrides `4`), `4` half of max health. | 
 | `g_classChange` | `"0"` | `0` | `1` = hold activate on a dead teammate to take their class (NitMod-compatible). | 
 | `g_scopedHeadshotKill` | `"0"` | `CVAR_ARCHIVE` | Scoped rifle headshot on an enemy: `1` = instant kill (revivable), `2` = straight to limbo. | 
 | `g_syringeHealing` *(extended)* | `"0"` | `CVAR_ARCHIVE` | Syringe on living teammates: `1` = at 25% HP or less, `2` = any injured teammate to 100% HP (also revives at 100%). | 

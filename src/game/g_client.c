@@ -3375,6 +3375,15 @@ void ClientSpawn(gentity_t *ent, qboolean revived, qboolean teamChange, qboolean
 		G_UpdateCharacter(client);
 	}
 
+	// a full spawn restocks the throwing knives, a revive does not
+	if (!revived)
+	{
+		client->throwingKnives     = MAX(g_throwingKnives.integer, 0);
+		client->throwKnifeNextTime = 0;
+	}
+	client->throwKnifeHoldTime    = 0;
+	client->throwKnifeReleaseTime = 0;
+
 	// spawning or being revived always starts unpoisoned (and with no stale poisoner)
 	G_CurePoison(ent);
 

@@ -1125,6 +1125,13 @@ struct gclient_s
 	int poisonStartTime;                      ///< level.time of the first injection
 	int poisonStack;                          ///< number of injections, multiplies the damage
 	int poisonNextTick;                       ///< level.time of the next damage tick
+	int poisonMod;                            ///< MOD used for the damage ticks
+
+	// throwing knife
+	int throwingKnives;                       ///< knives left this life
+	int throwKnifeNextTime;                   ///< level.time the next throw is allowed
+	int throwKnifeHoldTime;                   ///< level.time the throw button went down, 0 = not held
+	int throwKnifeReleaseTime;                ///< level.time the knife leaves the hand, 0 = no throw pending
 };
 
 /**
@@ -2261,6 +2268,14 @@ void G_TripmineExpire(gentity_t *self);
 #define POISON_TEAM          16    ///< teammates can be poisoned (default: never, whatever g_friendlyFire is)
 
 void G_PoisonPlayer(gentity_t *victim, gentity_t *attacker);
+// g_throwKnifeEffects bits
+#define THROWKNIFE_POISON       1
+#define THROWKNIFE_INSTANTKILL  2 ///< wins over THROWKNIFE_HALFHP
+#define THROWKNIFE_HALFHP       4
+
+void G_ThrowKnife(gentity_t *ent);
+void G_ThrowKnifeRelease(gentity_t *ent);
+qboolean G_NeedsThrowingKnives(gentity_t *ent);
 void G_CurePoison(gentity_t *ent);
 void G_PoisonThink(gentity_t *ent);
 qboolean G_PoisonCuredBy(gentity_t *ent, gentity_t *healer);

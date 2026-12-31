@@ -305,7 +305,7 @@ void G_addStats(gentity_t *targ, gentity_t *attacker, int damage, meansOfDeath_t
 			// Keep flamethrower out as well: it is not flagged explosive, but it
 			// has splash-like continuous damage and should not lose a shot for
 			// every corpse it touches.
-			if (!GetMODTableData(mod)->isExplosive && mod != MOD_FLAMETHROWER)
+			if (!GetMODTableData(mod)->isExplosive && mod != MOD_FLAMETHROWER && mod != MOD_THROWKNIFE_POISON)
 			{
 				// Only decrement if there is a shot to take back
 				if (attacker->client->sess.aWeaponStats[GetMODTableData(mod)->indexWeaponStat].atts > 0)
@@ -387,7 +387,8 @@ void G_addStats(gentity_t *targ, gentity_t *attacker, int damage, meansOfDeath_t
 	}
 
 	// Player weapon stats
-	if (damage > 0)
+	// poison ticks are not extra hits, they would ruin the accuracy figure
+	if (damage > 0 && mod != MOD_THROWKNIFE_POISON)
 	{
 		attacker->client->sess.aWeaponStats[GetMODTableData(mod)->indexWeaponStat].hits++;
 	}
@@ -551,7 +552,7 @@ char *G_createStats(gentity_t *ent)
 		if (ent->client->sess.aWeaponStats[i].atts || ent->client->sess.aWeaponStats[i].hits ||
 		    ent->client->sess.aWeaponStats[i].deaths || ent->client->sess.aWeaponStats[i].kills)
 		{
-			dwWeaponMask |= (1 << i);
+			dwWeaponMask |= (1u << i);
 			Q_strcat(strWeapInfo, sizeof(strWeapInfo), va(" %d %d %d %d %d",
 			                                              ent->client->sess.aWeaponStats[i].hits, ent->client->sess.aWeaponStats[i].atts,
 			                                              ent->client->sess.aWeaponStats[i].kills, ent->client->sess.aWeaponStats[i].deaths,
