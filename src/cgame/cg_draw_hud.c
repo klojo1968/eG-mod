@@ -118,6 +118,7 @@ const hudComponentFields_t hudComponentFields[] =
 	{ HUDF(scPlayerListAllies), CG_DrawShoutcastPlayerListAllies, HUD_COMP_TYPE_SPECIFIC,  0.16f,              { 0 } },           // FIXME: outside cg_draw_hud
 	{ HUDF(scTeamNamesAxis),    CG_DrawShoutcastTeamNameAxis,     HUD_COMP_TYPE_SPECIFIC,  0.3f,               { "Show Score",    "Swap Score" } },// FIXME: outside cg_draw_hud
 	{ HUDF(scTeamNamesAllies),  CG_DrawShoutcastTeamNameAllies,   HUD_COMP_TYPE_SPECIFIC,  0.3f,               { "Show Score",    "Swap Score" } },// FIXME: outside cg_draw_hud
+	{ HUDF(dynamitecounter),    CG_DrawDynamiteCounter,           HUD_COMP_TYPE_SPECIFIC,  0.19f,              { 0 } },
 	{ HUDF(compass),            CG_DrawNewCompass,                HUD_COMP_TYPE_SPECIFIC,  0.19f,              { "Square",        "Draw Item",     "Draw Sec Obj",   "Draw Prim Obj", "Decor", "Direction", "Cardinal Pts", "Always Draw", "Point North", "Icons Inside", "Dynamic Ticks", "Dynamic Direction"} },
 	{ NULL,                     0,                                qfalse,                  NULL,               HUD_COMP_TYPE_MAX, 0.00f,{ 0 } },
 };
@@ -267,6 +268,7 @@ void CG_setDefaultHudValues(hudStucture_t *hud)
 	hud->scPlayerListAllies = CG_getComponent(SCREEN_WIDTH - 142 - 15, SCREEN_HEIGHT - 180, 142, 168, qfalse, 0, 0, 100.f, colorWhite, (vec4_t) { 0.121f, 0.447f, 0.811f, 0.45f }, qtrue, (vec4_t) { 0.0f, 0.0f, 0.0f, 0.7f }, qfalse, (vec4_t) { 0.0f, 0.0f, 0.0f, 0.7f }, ITEM_TEXTSTYLE_NORMAL, ITEM_ALIGN_LEFT, qfalse, 0.16f, 0, 0, 0, CG_DrawShoutcastPlayerListAllies);
 	hud->scTeamNamesAxis    = CG_getComponent(SCREEN_WIDTH * .5f - 190 - 30, 12, 190, 30, qfalse, 1, 0, 100.f, colorWhite, colorBlack, qtrue, (vec4_t) { 0.749f, 0.129f, 0.129f, 0.45f }, qfalse, (vec4_t) { 0.0f, 0.0f, 0.0f, 0.7f }, ITEM_TEXTSTYLE_NORMAL, ITEM_ALIGN_LEFT, qfalse, 0.3f, 0, 0, 0, CG_DrawShoutcastTeamNameAxis);
 	hud->scTeamNamesAllies  = CG_getComponent(SCREEN_WIDTH * .5f + 30, 12, 190, 30, qfalse, 3, 0, 100.f, colorWhite, colorBlack, qtrue, (vec4_t) { 0.121f, 0.447f, 0.811f, 0.45f }, qfalse, HUD_Border, ITEM_TEXTSTYLE_NORMAL, ITEM_ALIGN_LEFT, qfalse, 0.3f, 0, 0, 0, CG_DrawShoutcastTeamNameAllies);
+	hud->dynamitecounter    = CG_getComponent(4, 145, 140, 50, qtrue, 0, 0, 100.f, (vec4_t) { 0.72f, 0.78f, 0.82f, 1.0f }, (vec4_t) { 1.0f, 0.68f, 0.15f, 1.0f }, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_LEFT, qfalse, 0.19f, 0, 0, 0, CG_DrawDynamiteCounter);
 	hud->compass            = CG_getComponent(SCREEN_WIDTH - 136, 0, 132, 132, qtrue, COMPASS_ITEM | COMPASS_SECONDARY_OBJECTIVES | COMPASS_PRIMARY_OBJECTIVES | COMPASS_DECOR | COMPASS_CARDINAL_POINTS | COMPASS_DYNAMIC_TICKS, 0, 100.f, colorWhite, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_CENTER, qfalse, 0.19f, 0, 0, 0, CG_DrawNewCompass);
 }
 
@@ -2350,6 +2352,155 @@ int CG_DrawField(int x, int y, int width, int value, int charWidth, int charHeig
 	}
 
 	return startx;
+}
+
+#define DYNAMITE_COUNTER_MAX_ROWS 8
+
+typedef struct
+{
+	int timeLeft;  ///< seconds until explosion
+	int objective; ///< index into CS_OID_TRIGGERS
+} dynamiteCounterRow_t;
+
+/**
+ * @brief Sorts dynamites by remaining time, most urgent first
+ */
+static int QDECL CG_DynamiteCounterSort(const void *a, const void *b)
+{
+	return ((const dynamiteCounterRow_t *)a)->timeLeft - ((const dynamiteCounterRow_t *)b)->timeLeft;
+}
+
+/**
+ * @brief Collects the armed objective dynamites from the current snapshot.
+ *        Dynamite is broadcast to all clients, so this covers the whole map.
+ * @param[out] rows
+ * @return number of rows filled
+ */
+static int CG_DynamiteCounterCollect(dynamiteCounterRow_t *rows)
+{
+	int i, count = 0;
+
+	for (i = 0; i < cg.snap->numEntities && count < DYNAMITE_COUNTER_MAX_ROWS; i++)
+	{
+		entityState_t *es = &cg.snap->entities[i];
+		int           left;
+
+		// effect1Time: time of arming, effect3Time: objective index + 1
+		if (es->eType != ET_MISSILE || es->weapon != WP_DYNAMITE || !es->effect1Time
+		    || es->effect3Time <= 0 || es->effect3Time > MAX_OID_TRIGGERS)
+		{
+			continue;
+		}
+
+		left = (DYNAMITE_FUSE_TIME - (cg.time - es->effect1Time) + 999) / 1000;
+
+		rows[count].timeLeft  = (int)Com_Clamp(0, DYNAMITE_FUSE_TIME / 1000, left);
+		rows[count].objective = es->effect3Time - 1;
+		count++;
+	}
+
+	qsort(rows, count, sizeof(rows[0]), CG_DynamiteCounterSort);
+
+	return count;
+}
+
+/**
+ * @brief Moves the counter below another text component if they would overlap
+ */
+static float CG_DynamiteCounterAvoid(hudComponent_t *comp, float y, hudComponent_t *other)
+{
+	if (other->visible
+	    && comp->location.x < other->location.x + other->location.w
+	    && comp->location.x + comp->location.w > other->location.x
+	    && y < other->location.y + other->location.h
+	    && y + comp->location.h > other->location.y)
+	{
+		return other->location.y + other->location.h;
+	}
+
+	return y;
+}
+
+/**
+ * @brief Draws a countdown for every dynamite armed at an objective
+ * @param[in] comp
+ */
+void CG_DrawDynamiteCounter(hudComponent_t *comp)
+{
+	dynamiteCounterRow_t rows[DYNAMITE_COUNTER_MAX_ROWS];
+	fontHelper_t         *font = &cgs.media.limboFont1;
+	int                  i, count;
+	float                x, y, scale, titleScale, textH, rowH, iconSize, timeW;
+
+	if (cg.generatingNoiseHud)
+	{
+		// sample data for the HUD editor
+		rows[0].timeLeft = 1;
+		rows[1].timeLeft = 11;
+		count            = 2;
+	}
+	else
+	{
+		count = CG_DynamiteCounterCollect(rows);
+	}
+
+	if (!count)
+	{
+		return;
+	}
+
+	scale      = CG_ComputeScale(comp);
+	titleScale = scale * 1.15f;
+	textH      = CG_Text_Height_Ext("A", scale, 0, font);
+	rowH       = textH * 2.f;
+	iconSize   = textH * 2.6f;
+	timeW      = CG_Text_Width_Ext_Float("00s", scale, 0, font);
+	x          = comp->location.x;
+	y          = comp->location.y;
+
+	// don't draw over the limbo/spectator instructions or a running vote
+	if (!cg.generatingNoiseHud)
+	{
+		if (!cgs.clientinfo[cg.clientNum].shoutcaster
+		    && ((cg.snap->ps.pm_flags & PMF_LIMBO) || cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR))
+		{
+			y = CG_DynamiteCounterAvoid(comp, y, &CG_GetActiveHUD()->spectatortext);
+		}
+
+		if (cgs.voteTime)
+		{
+			y = CG_DynamiteCounterAvoid(comp, y, &CG_GetActiveHUD()->votetext);
+		}
+	}
+
+	if (comp->showBackGround)
+	{
+		CG_FillRect(x, y, comp->location.w, iconSize + count * rowH, comp->colorBackground);
+	}
+
+	if (comp->showBorder)
+	{
+		CG_DrawRect_FixedBorder(x, y, comp->location.w, iconSize + count * rowH, 1, comp->colorBorder);
+	}
+
+	// header
+	CG_DrawPic(x, y, iconSize, iconSize, cgs.media.pmImages[PM_DYNAMITE]);
+	CG_Text_Paint_Ext(x + iconSize + 3, y + (iconSize + textH) * .5f, titleScale, titleScale,
+	                  comp->colorSecondary, CG_TranslateString("DYNAMITE"), 0, 0, comp->styleText, font);
+
+	y += iconSize;
+
+	for (i = 0; i < count; i++)
+	{
+		const char *time = va("%is", rows[i].timeLeft);
+		const char *name = cg.generatingNoiseHud ? "Boat Barrier #2" : CG_ConfigString(CS_OID_TRIGGERS + rows[i].objective);
+		float      baseline = y + i * rowH + textH * 1.5f;
+
+		// right align the times so the objective names line up
+		CG_Text_Paint_Ext(x + iconSize + timeW - CG_Text_Width_Ext_Float(time, scale, 0, font), baseline, scale, scale,
+		                  rows[i].timeLeft <= 10 ? colorRed : comp->colorSecondary, time, 0, 0, comp->styleText, font);
+		CG_Text_Paint_Ext(x + iconSize + timeW + 5, baseline, scale, scale, comp->colorMain, name, 0, 0, comp->styleText, font);
+	}
 }
 
 /**

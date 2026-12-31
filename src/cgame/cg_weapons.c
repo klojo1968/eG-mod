@@ -3155,6 +3155,22 @@ void CG_AddSoundWeapon(centity_t *cent)
 
 			cg.grenLastTime = cg.predictedPlayerState.grenadeTimeLeft;
 		}
+
+		// dynamite has no fuse running in the hand (grenadeTimeLeft stays 0), so
+		// click once a second for as long as it is held back with +attack
+		if (cg.predictedPlayerState.weapon == WP_DYNAMITE && cg.predictedPlayerState.weaponstate == WEAPON_FIRING
+		    && cg.predictedPlayerState.weaponDelay > 0)
+		{
+			if (!cg.dynamiteClickTime || cg.time - cg.dynamiteClickTime >= 1000 || cg.time < cg.dynamiteClickTime)
+			{
+				trap_S_StartLocalSound(cgs.media.grenadePulseSound[3], CHAN_LOCAL_SOUND);
+				cg.dynamiteClickTime = cg.time;
+			}
+		}
+		else
+		{
+			cg.dynamiteClickTime = 0;
+		}
 	}
 }
 
