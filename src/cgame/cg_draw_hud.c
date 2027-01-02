@@ -237,7 +237,7 @@ void CG_setDefaultHudValues(hudStucture_t *hud)
 	hud->spawntimer         = CG_getComponent(SCREEN_WIDTH - 60, SCREEN_HEIGHT - 60, 57, 14, qfalse, 0, 0, 100.f, colorRed, colorWhite, qtrue, HUD_Background, qtrue, HUD_Border, ITEM_TEXTSTYLE_NORMAL, ITEM_ALIGN_CENTER, qfalse, 0.19f, 0, 0, 0, CG_DrawSpawnTimer);
 	hud->localtime          = CG_getComponent(SCREEN_WIDTH - 60, 168, 57, 14, qfalse, 0, 0, 100.f, HUD_Text, HUD_Text, qtrue, HUD_Background, qtrue, HUD_Border, ITEM_TEXTSTYLE_NORMAL, ITEM_ALIGN_CENTER, qfalse, 0.19f, 0, 0, 0, CG_DrawLocalTime);
 	hud->votetext           = CG_getComponent(4, 202, 278, 28, qtrue, 1, 0, 100.f, colorYellow, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_LEFT, qfalse, 0.22f, 0, 0, 0, CG_DrawVote);
-	hud->spectatortext      = CG_getComponent(4, 160, 278, 38, qtrue, 0, 0, 100.f, colorWhite, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_LEFT, qfalse, 0.22f, 0, 0, 0, CG_DrawSpectatorMessage);
+	hud->spectatortext      = CG_getComponent(4, 160, 278, 38, qtrue, 0, 0, 90.f, colorWhite, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_LEFT, qfalse, 0.22f, 0, 0, 0, CG_DrawSpectatorMessage);
 	hud->limbotext          = CG_getComponent(4, 124, 278, 38, qtrue, 0, 0, 100.f, colorWhite, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_LEFT, qfalse, 0.22f, 0, 0, 0, CG_DrawLimboMessage);
 	hud->followtext         = CG_getComponent(4, 124, 278, 24, qtrue, 0, 0, 100.f, colorWhite, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_LEFT, qfalse, 0.22f, 0, 0, 0, CG_DrawFollow);
 	hud->demotext           = CG_getComponent(10, 0, 57, 10, qtrue, 0, 0, 100.f, (vec4_t) { 1, 0, 0, 0.5 }, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_LEFT, qfalse, 0.22f, 0, 0, 0, CG_DrawDemoMessage);
@@ -259,7 +259,7 @@ void CG_setDefaultHudValues(hudStucture_t *hud)
 	hud->objectivetext      = CG_getComponent(SCREEN_WIDTH * .5f - 211, 351, 422, 24, qtrue, 0, 0, 100.f, colorWhite, colorWhite, qtrue, (vec4_t) { 0, 0.5f, 0.5f, 0.25f }, qtrue, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_CENTER, qtrue, 0.22f, 0, 0, 0, CG_DrawObjectiveInfo);
 	hud->iconfeed           = CG_getComponent(SCREEN_WIDTH * .5f - 211, 351, 422, 24, qtrue, 0, 0, 100.f, colorWhite, colorWhite, qtrue, (vec4_t) { 0, 0.5f, 0.5f, 0.25f }, qtrue, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_CENTER, qtrue, 0.22f, 0, 0, 0, CG_DrawIconFeed);
 	hud->centerprint        = CG_getComponent(SCREEN_WIDTH * .5f - 211, 378, 422, 24, qtrue, 0, 0, 100.f, colorWhite, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_CENTER, qfalse, 0.22f, 0, 0, 0, CG_DrawCenterString);
-	hud->banner             = CG_getComponent(SCREEN_WIDTH * .5f - 211, 5, 422, 24, qtrue, 0, 0, 100.f, colorWhite, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_CENTER, qfalse, 0.23f, 0, 0, 0, CG_DrawBannerPrint);
+	hud->banner             = CG_getComponent(SCREEN_WIDTH * .5f - 211, 5, 422, 24, qtrue, 0, 0, 120.f, colorWhite, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_CENTER, qfalse, 0.23f, 0, 0, 0, CG_DrawBannerPrint);
 	hud->crosshairtext      = CG_getComponent(SCREEN_WIDTH * .5f - 150, 166, 300, 16, qtrue, 0, 0, 100.f, (vec4_t) { 1.f, 1.f, 1.f, 0.75f }, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_CENTER, qfalse, 0.25f, 0, 0, 0, CG_DrawCrosshairNames);
 	hud->crosshairbar       = CG_getComponent(SCREEN_WIDTH * .5f - 55, 183, 110, 10, qtrue, CROSSHAIR_BAR_CLASS | CROSSHAIR_BAR_RANK, BAR_BG | BAR_LERP_COLOR, 100.f, (vec4_t) { 1.f, 1.f, 1.f, 0.75f }, (vec4_t) { 1.f, 0, 0, 0.25f }, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_CENTER, qfalse, 0.25f, 0, 0, 0, CG_DrawCrosshairHealthBar);
 	hud->stats              = CG_getComponent(SCREEN_WIDTH * .5f - 112, SCREEN_HEIGHT - 75, 224, 36, qfalse, 0, 0, 100.f, colorWhite, colorMdGrey, qtrue, (vec4_t) { 0.0f, 0.0f, 0.0f, 0.7f }, qtrue, colorLtGrey, ITEM_TEXTSTYLE_NORMAL, ITEM_ALIGN_CENTER, qfalse, 0.19f, 0, 0, 0, CG_DrawShoutcastPlayerStatus);
@@ -268,7 +268,7 @@ void CG_setDefaultHudValues(hudStucture_t *hud)
 	hud->scPlayerListAllies = CG_getComponent(SCREEN_WIDTH - 142 - 15, SCREEN_HEIGHT - 180, 142, 168, qfalse, 0, 0, 100.f, colorWhite, (vec4_t) { 0.121f, 0.447f, 0.811f, 0.45f }, qtrue, (vec4_t) { 0.0f, 0.0f, 0.0f, 0.7f }, qfalse, (vec4_t) { 0.0f, 0.0f, 0.0f, 0.7f }, ITEM_TEXTSTYLE_NORMAL, ITEM_ALIGN_LEFT, qfalse, 0.16f, 0, 0, 0, CG_DrawShoutcastPlayerListAllies);
 	hud->scTeamNamesAxis    = CG_getComponent(SCREEN_WIDTH * .5f - 190 - 30, 12, 190, 30, qfalse, 1, 0, 100.f, colorWhite, colorBlack, qtrue, (vec4_t) { 0.749f, 0.129f, 0.129f, 0.45f }, qfalse, (vec4_t) { 0.0f, 0.0f, 0.0f, 0.7f }, ITEM_TEXTSTYLE_NORMAL, ITEM_ALIGN_LEFT, qfalse, 0.3f, 0, 0, 0, CG_DrawShoutcastTeamNameAxis);
 	hud->scTeamNamesAllies  = CG_getComponent(SCREEN_WIDTH * .5f + 30, 12, 190, 30, qfalse, 3, 0, 100.f, colorWhite, colorBlack, qtrue, (vec4_t) { 0.121f, 0.447f, 0.811f, 0.45f }, qfalse, HUD_Border, ITEM_TEXTSTYLE_NORMAL, ITEM_ALIGN_LEFT, qfalse, 0.3f, 0, 0, 0, CG_DrawShoutcastTeamNameAllies);
-	hud->dynamitecounter    = CG_getComponent(4, 145, 140, 50, qtrue, 0, 0, 100.f, (vec4_t) { 0.72f, 0.78f, 0.82f, 1.0f }, (vec4_t) { 1.0f, 0.68f, 0.15f, 1.0f }, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_LEFT, qfalse, 0.19f, 0, 0, 0, CG_DrawDynamiteCounter);
+	hud->dynamitecounter    = CG_getComponent(4, 145, 140, 50, qtrue, 0, 0, 80.f, (vec4_t) { 0.72f, 0.78f, 0.82f, 1.0f }, (vec4_t) { 1.0f, 0.68f, 0.15f, 1.0f }, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_LEFT, qfalse, 0.19f, 0, 0, 0, CG_DrawDynamiteCounter);
 	hud->compass            = CG_getComponent(SCREEN_WIDTH - 136, 0, 132, 132, qtrue, COMPASS_ITEM | COMPASS_SECONDARY_OBJECTIVES | COMPASS_PRIMARY_OBJECTIVES | COMPASS_DECOR | COMPASS_CARDINAL_POINTS | COMPASS_DYNAMIC_TICKS, 0, 100.f, colorWhite, colorWhite, qfalse, HUD_Background, qfalse, HUD_Border, ITEM_TEXTSTYLE_SHADOWED, ITEM_ALIGN_CENTER, qfalse, 0.19f, 0, 0, 0, CG_DrawNewCompass);
 }
 
@@ -2355,6 +2355,7 @@ int CG_DrawField(int x, int y, int width, int value, int charWidth, int charHeig
 }
 
 #define DYNAMITE_COUNTER_MAX_ROWS 8
+#define DYNAMITE_RESULT_TIME      5000 ///< msec a defused/boomed line stays up
 
 typedef struct
 {
@@ -2429,7 +2430,8 @@ void CG_DrawDynamiteCounter(hudComponent_t *comp)
 {
 	dynamiteCounterRow_t rows[DYNAMITE_COUNTER_MAX_ROWS];
 	fontHelper_t         *font = &cgs.media.limboFont1;
-	int                  i, count;
+	int                  i, count, numResults = 0;
+	int                  results[DYNAMITE_MAX_RESULTS];
 	float                x, y, scale, titleScale, textH, rowH, iconSize, timeW;
 
 	if (cg.generatingNoiseHud)
@@ -2444,7 +2446,19 @@ void CG_DrawDynamiteCounter(hudComponent_t *comp)
 		count = CG_DynamiteCounterCollect(rows);
 	}
 
-	if (!count)
+	// defused/boomed lines which have not expired yet, oldest first
+	for (i = 0; i < DYNAMITE_MAX_RESULTS && !cg.generatingNoiseHud; i++)
+	{
+		int slot = (cg.dynamiteResultIndex + i) % DYNAMITE_MAX_RESULTS;
+		int age  = cg.time - cg.dynamiteResults[slot].time;
+
+		if (cg.dynamiteResults[slot].time && age >= 0 && age < DYNAMITE_RESULT_TIME)
+		{
+			results[numResults++] = slot;
+		}
+	}
+
+	if (!count && !numResults)
 	{
 		return;
 	}
@@ -2475,12 +2489,12 @@ void CG_DrawDynamiteCounter(hudComponent_t *comp)
 
 	if (comp->showBackGround)
 	{
-		CG_FillRect(x, y, comp->location.w, iconSize + count * rowH, comp->colorBackground);
+		CG_FillRect(x, y, comp->location.w, iconSize + (count + numResults) * rowH, comp->colorBackground);
 	}
 
 	if (comp->showBorder)
 	{
-		CG_DrawRect_FixedBorder(x, y, comp->location.w, iconSize + count * rowH, 1, comp->colorBorder);
+		CG_DrawRect_FixedBorder(x, y, comp->location.w, iconSize + (count + numResults) * rowH, 1, comp->colorBorder);
 	}
 
 	// header
@@ -2500,6 +2514,21 @@ void CG_DrawDynamiteCounter(hudComponent_t *comp)
 		CG_Text_Paint_Ext(x + iconSize + timeW - CG_Text_Width_Ext_Float(time, scale, 0, font), baseline, scale, scale,
 		                  rows[i].timeLeft <= 10 ? colorRed : comp->colorSecondary, time, 0, 0, comp->styleText, font);
 		CG_Text_Paint_Ext(x + iconSize + timeW + 5, baseline, scale, scale, comp->colorMain, name, 0, 0, comp->styleText, font);
+	}
+
+	for (i = 0; i < numResults; i++)
+	{
+		int        slot     = results[i];
+		qboolean   defused  = cg.dynamiteResults[slot].defused;
+		const char *action  = CG_TranslateString(defused ? "Defused by" : "Boomed by");
+		const char *prefix  = va("%s: %s ", CG_ConfigString(CS_OID_TRIGGERS + cg.dynamiteResults[slot].objective), action);
+		float      baseline = y + (count + i) * rowH + textH * 1.5f;
+		float      textX    = x + iconSize;
+
+		CG_Text_Paint_Ext(textX, baseline, scale, scale, defused ? colorGreen : colorRed, prefix, 0, 0, comp->styleText, font);
+		// the player name keeps its own color codes
+		CG_Text_Paint_Ext(textX + CG_Text_Width_Ext_Float(prefix, scale, 0, font), baseline, scale, scale,
+		                  colorWhite, cg.dynamiteResults[slot].name, 0, 0, comp->styleText, font);
 	}
 }
 

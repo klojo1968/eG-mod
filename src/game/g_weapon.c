@@ -2987,6 +2987,12 @@ void G_DisarmDynamite(gentity_t *traceEnt, gentity_t *ent)
 
 	trap_SendServerCommand(ent - g_entities, "cp \"Dynamite defused\" 1");
 
+	// HUD dynamite counter: "dynres <defused> <objective> <clientNum>"
+	if (traceEnt->s.effect3Time > 0)
+	{
+		trap_SendServerCommand(-1, va("dynres 1 %i %i", traceEnt->s.effect3Time - 1, (int)(ent - g_entities)));
+	}
+
 	// hint task completed
 	ent->lastTaskAchievedTime = level.time;
 

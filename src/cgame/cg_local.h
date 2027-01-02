@@ -1021,6 +1021,7 @@ typedef struct weaponInfo_s
 	impactParticle_t *impactParticle;
 } weaponInfo_t;
 
+#define DYNAMITE_MAX_RESULTS 4 ///< defused/boomed lines kept by the dynamite counter
 #define MAX_VIEWDAMAGE  8
 
 /**
@@ -1353,6 +1354,16 @@ typedef struct
 
 	int grenLastTime;
 	int dynamiteClickTime;                      ///< last click while holding dynamite, 0 if not holding
+
+	// recent defusals/explosions shown by the HUD dynamite counter
+	struct
+	{
+		int time;                               ///< cg.time when received, 0 if unused
+		int objective;                          ///< index into CS_OID_TRIGGERS
+		qboolean defused;                       ///< qfalse if it exploded
+		char name[MAX_NAME_LENGTH];             ///< who defused or armed it
+	} dynamiteResults[DYNAMITE_MAX_RESULTS];
+	int dynamiteResultIndex;                    ///< next slot to overwrite
 	int lastBeingRevivedTime;
 	int lastReviveTime;
 	qboolean spawnInvulnerability;

@@ -316,6 +316,12 @@ void G_ExplodeMissile(gentity_t *ent)
 	etype        = ent->s.eType;
 	ent->s.eType = ET_GENERAL;
 
+	// HUD dynamite counter: credit the engineer who armed it
+	if (etype == ET_MISSILE && ent->s.weapon == WP_DYNAMITE && ent->s.effect3Time > 0 && ent->parent && ent->parent->client)
+	{
+		trap_SendServerCommand(-1, va("dynres 0 %i %i", ent->s.effect3Time - 1, (int)(ent->parent - g_entities)));
+	}
+
 	// splash damage
 	if (ent->splashDamage)
 	{

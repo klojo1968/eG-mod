@@ -3055,6 +3055,26 @@ static void CG_ServerCommand(void)
 		return;
 	}
 
+	if (!Q_stricmp(cmd, "dynres"))
+	{
+		int clientNum = Q_atoi(CG_Argv(3));
+		int objective = Q_atoi(CG_Argv(2));
+		int slot      = cg.dynamiteResultIndex;
+
+		if (clientNum < 0 || clientNum >= MAX_CLIENTS || objective < 0 || objective >= MAX_OID_TRIGGERS)
+		{
+			return;
+		}
+
+		cg.dynamiteResults[slot].time      = cg.time;
+		cg.dynamiteResults[slot].defused   = Q_atoi(CG_Argv(1)) ? qtrue : qfalse;
+		cg.dynamiteResults[slot].objective = objective;
+		// copy the name now, the player may leave while it is on screen
+		Q_strncpyz(cg.dynamiteResults[slot].name, cgs.clientinfo[clientNum].name, sizeof(cg.dynamiteResults[slot].name));
+		cg.dynamiteResultIndex = (slot + 1) % DYNAMITE_MAX_RESULTS;
+		return;
+	}
+
 	hash = BG_StringHashValue(cmd);
 	switch (hash)
 	{
